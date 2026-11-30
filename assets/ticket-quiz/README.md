@@ -9,7 +9,7 @@ Everything is added to cards that are already in the page's HTML. Every question
 Without JavaScript the page shows every ticket; add this to the page's `<head>` so hints and answers are open too (see `bollywood-song-quiz/index.html`):
 
 ```html
-<noscript><style>.ans[hidden]{display:flex!important}.hint[hidden],.panel[hidden]{display:block!important}.show,.hint-btn,.tabs,.mark,.score-pill{display:none!important}</style></noscript>
+<noscript><style>.cards .ans[hidden]{display:flex!important}.cards .hint[hidden],.panel[hidden]{display:block!important}.show,.hint-btn,.tabs,.mark,.score-pill{display:none!important}</style></noscript>
 ```
 
 ## Add it to a page
