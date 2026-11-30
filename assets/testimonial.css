@@ -119,3 +119,9 @@
 }
 
 .bq-testimonial-wrap { margin: 56px auto; padding: 0 4px; }
+/* More than one card: stack them like a pile of tickets, tilted the other way */
+.bq-testimonial-wrap .bq-testimonial + .bq-testimonial { margin-top: 48px; transform: rotate(1deg); }
+.bq-testimonial-wrap .bq-testimonial + .bq-testimonial:hover { transform: rotate(0) translateY(-2px); }
+@media (max-width: 560px) {
+  .bq-testimonial-wrap .bq-testimonial + .bq-testimonial { margin-top: 40px; transform: none; }
+}
