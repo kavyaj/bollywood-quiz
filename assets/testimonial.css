@@ -88,18 +88,16 @@
 .bq-testimonial--compact .bq-testimonial__avatar { width: 40px; height: 40px; font-size: .95rem; }
 .bq-testimonial--compact .bq-testimonial__stub { width: 58px; }
 
-/* dark variant: for the maroon homepage */
+/* warm variant: for the cream homepage. Pale saffron card, maroon ink and a maroon stub, so the text stays high-contrast */
 .bq-testimonial--dark {
-  --t-bg: #521820; --t-ink: #FFF3E3; --t-muted: #E9CFC4;
-  --t-stub: #E9A23B; --t-page: #3D0F14;
-  box-shadow: 0 14px 34px rgba(0,0,0,.35);
+  --t-bg: #FFE9BD; --t-ink: #3D0F14; --t-muted: #5A3B33;
+  --t-stub: #5A1720; --t-page: #FAF0E0; --t-accent: #A8264F;
 }
-.bq-testimonial--dark figcaption { border-top-color: rgba(255,243,227,.18); }
-/* No marker highlight on the dark card: the gold wash made the bold sentence hard to read */
-.bq-testimonial--dark blockquote strong { background: none; }
-.bq-testimonial--dark .bq-testimonial__stub span { color: #2A1D17; }
+.bq-testimonial--dark figcaption { border-top-color: rgba(61,15,20,.28); }
+.bq-testimonial--dark .bq-testimonial__stub { border-left-color: rgba(250,240,224,.35); }
+.bq-testimonial--dark .bq-testimonial__stub span { color: #FFE9BD; }
 .bq-testimonial--dark .bq-testimonial__stub span + span { color: #fff; }
-.bq-testimonial--dark .bq-testimonial__place { color: var(--t-gold); }
+.bq-testimonial--dark blockquote strong { background: linear-gradient(transparent 62%, rgba(245,166,35,.45) 62%); }
 
 @media (max-width: 560px) {
   .bq-testimonial { grid-template-columns: 1fr; transform: none; }
