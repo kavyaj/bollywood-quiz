@@ -100,3 +100,6 @@
 @media (prefers-reduced-motion: reduce) { .panel.one .card.current, .cards .hint, .cards .ans { animation: none !important; } }
 /* printing shows every ticket, never just the current one */
 @media print { .panel.one .card:not(.current) { display: grid !important; } .panel.one.finished .cards { display: block !important; } .prog, .next-ticket { display: none !important; } }
+
+/* the hidden attribute must always win over the display rules above (answers and hints stay shut until revealed) */
+.cards .ans[hidden], .cards .hint[hidden], .cards .show[hidden], .cards .hint-btn[hidden], .next-ticket[hidden], .prog[hidden] { display: none; }
