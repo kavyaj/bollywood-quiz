@@ -9,11 +9,16 @@
     "paragraphs": [
       "© 2026 Rad Radium Pte. Ltd. Free to play anywhere, including at work.",
       "Made by Kavya. Films and songs belong to their creators and rights holders.",
-      "Want a branded quiz or commercial use? <a href=\"/custom-quiz/\">Get in touch</a>.",
+      "Want a branded quiz or commercial use? {contact}.",
       "Read the <a href=\"/terms/\">terms of use</a>."
     ],
     "credits": {
       "minibinder": "Minimalist posters in Bare Minimum are fan art by Mini Binder."
+    },
+    "contact": {
+      "_about": "{contact} in a paragraph becomes this link to the custom quiz form, tagged ?ref=footer-<page> like the other links to the form.",
+      "label": "Get in touch",
+      "url": "https://tally.so/r/QoRLP8"
     }
   },
 

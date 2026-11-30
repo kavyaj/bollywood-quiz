@@ -43,6 +43,13 @@ def link_item(entry, current):
     return '<li><a href="%s"%s>%s%s</a></li>' % (esc(entry["href"]), cur, tag, esc(entry["label"]))
 
 
+def contact_link(contact, url):
+    """The "Get in touch" link to the custom quiz form, tagged with the page (?ref=footer-<page>) like the tip jar."""
+    href = "%s?ref=footer-%s" % (contact["url"], slug(url))
+    return ('<a href="%s" target="_blank" rel="noopener" data-umami-event="custom-quiz-form" data-umami-event-location="footer">%s</a>'
+            % (esc(href), esc(contact["label"])))
+
+
 def render(theme, url, pages, credit=None, config=None):
     """The footer for the page at `url`, in `theme` ("dark" or "light"). `credit` names an extra line from the config."""
     if theme not in THEMES:
@@ -71,6 +78,7 @@ def render(theme, url, pages, credit=None, config=None):
     add('      <div class="sf-col sf-legal">')
     add('        <h2 class="sf-h" id="sf-h-legal">%s</h2>' % esc(legal["title"]))
     for para in legal["paragraphs"]:
+        para = para.replace("{contact}", contact_link(legal["contact"], url))
         add("        <p>%s</p>" % para)          # trusted text from site-footer.json, links included
     if credit:
         add('        <p class="sf-credit">%s</p>' % legal["credits"][credit])
