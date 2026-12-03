@@ -19,7 +19,7 @@
 .cards .stub::before, .cards .stub::after { content: ""; position: absolute; right: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg, #F6EFE2); }
 .cards .stub::before { top: -12px; } .cards .stub::after { bottom: -12px; }
 .cards .stub small { font-size: .6rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-.cards .stub b { font-family: "Shrikhand", cursive; font-weight: 400; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.cards .stub b { font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .cards .stub span { font-size: .8rem; font-weight: 700; color: var(--muted); }
 .tbody { display: flex; flex-direction: column; gap: 14px; padding: 26px 28px 24px; min-width: 0; min-height: 320px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

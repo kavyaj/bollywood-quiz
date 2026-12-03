@@ -3,7 +3,7 @@
 
 .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
 .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: center; padding: 22px 0 10px; }
-h1 { margin: 0 0 12px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: clamp(2rem, 5.5vw, 2.9rem); line-height: 1.08; }
+h1 { margin: 0 0 12px; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: clamp(2rem, 5.5vw, 2.9rem); line-height: 1.08; }
 .lede { margin: 0 0 20px; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
 .btn {
@@ -20,7 +20,7 @@ h1 { margin: 0 0 12px; font-family: "Shrikhand", cursive; font-weight: 400; font
 .fine { margin: 10px 0 0; font-size: .88rem; color: var(--muted); }
 .hero-art { width: 100%; max-width: 380px; justify-self: center; }
 section.block { margin: 56px 0 0; }
-h2 { margin: 0 0 6px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: clamp(1.5rem, 4vw, 1.9rem); line-height: 1.15; }
+h2 { margin: 0 0 6px; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: clamp(1.5rem, 4vw, 1.9rem); line-height: 1.15; }
 .sub { margin: 0 0 22px; color: var(--muted); max-width: 620px; }
 /* deck preview */
 .slides { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
@@ -67,14 +67,14 @@ h2 { margin: 0 0 6px; font-family: "Shrikhand", cursive; font-weight: 400; font-
 .board { padding: 14px; border-radius: 18px; background: var(--rani); box-shadow: var(--shadow); }
 .board-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .board-grid .head { padding: 6px 2px; text-align: center; font-size: .72rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: .04em; line-height: 1.2; }
-.board-grid .tile { aspect-ratio: 4 / 3; border-radius: 8px; background: var(--marigold); display: grid; place-items: center; font-family: "Shrikhand", cursive; font-size: clamp(.9rem, 2.4vw, 1.25rem); color: var(--ink); transition: transform .2s; }
+.board-grid .tile { aspect-ratio: 4 / 3; border-radius: 8px; background: var(--marigold); display: grid; place-items: center; font-family: "Akaya Kanadaka", cursive; font-size: clamp(.9rem, 2.4vw, 1.25rem); color: var(--ink); transition: transform .2s; }
 .board-grid .tile:hover { transform: scale(1.06); }
 .board-grid .tile.done { background: rgba(255,255,255,.18); color: transparent; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; }
 .chips li { padding: 6px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); font-weight: 600; font-size: .95rem; }
 .facts { display: flex; gap: 22px; margin: 0; }
 .facts div { font-size: .95rem; color: var(--muted); }
-.facts b { display: block; font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.8rem; line-height: 1.1; color: var(--ink); }
+.facts b { display: block; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.8rem; line-height: 1.1; color: var(--ink); }
 .end { margin: 56px 0 0; padding: 32px 24px; border-radius: 24px; background: var(--marigold-soft); text-align: center; }
 .end p { margin: 6px auto 18px; color: var(--muted); max-width: 480px; }
 /* hero motion: tiles light up one after another */

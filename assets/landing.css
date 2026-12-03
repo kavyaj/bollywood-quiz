@@ -7,8 +7,8 @@ button { font-family: inherit; }
 .emoji-font, .ico { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 
 /* type */
-h1 { margin: 0 0 12px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.08; }
-h2 { margin: 0; font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.5rem; line-height: 1.15; }
+h1 { margin: 0 0 12px; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.08; }
+h2 { margin: 0; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.5rem; line-height: 1.15; }
 h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .lede { margin: 0 0 16px; color: var(--muted); }
 .sec { margin: 52px 0 0; scroll-margin-top: 20px; }
@@ -53,7 +53,7 @@ h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .play-card { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-decoration: none; transition: transform .15s; }
 .play-card:hover { transform: translateY(-2px); }
 .play-card .board-art { font-size: 1.8rem; }
-.play-card b { font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.25rem; line-height: 1.15; }
+.play-card b { font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.25rem; line-height: 1.15; }
 .play-card .board-desc { color: var(--muted); font-size: .95rem; }
 .play-card .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
 .play-card .facts li { padding: 1px 9px; border-radius: 999px; background: var(--bg); font-size: .78rem; font-weight: 600; color: var(--muted); }
@@ -128,7 +128,7 @@ h3 { margin: 0 0 4px; font-size: 1.05rem; }
 a.board-card:hover { transform: translateY(-2px); }
 .board-art { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 2rem; line-height: 1; margin-bottom: 6px; }
 .board-tag { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: var(--marigold-soft); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--terracotta); }
-.board-card b { font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.25rem; line-height: 1.15; margin-top: 4px; }
+.board-card b { font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.25rem; line-height: 1.15; margin-top: 4px; }
 .board-desc { color: var(--muted); font-size: .95rem; }
 .board-desc a { color: var(--ink); text-underline-offset: 3px; }
 .board-play { margin-top: auto; padding-top: 10px; font-weight: 700; color: var(--rani); }

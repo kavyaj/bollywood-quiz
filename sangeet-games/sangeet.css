@@ -47,11 +47,11 @@ body.shaadi {
 .demo { position: relative; margin-top: 14px; padding: 12px; border-radius: 20px; background: var(--maroon); box-shadow: 0 12px 30px rgba(107,15,26,.25); }
 .demo::before { content: ""; position: absolute; inset: 5px; border: 2px dashed rgba(242,162,12,.6); border-radius: 16px; pointer-events: none; }
 .db-top { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 10px; color: #FFF4E4; }
-.db-names { font-family: "Shrikhand", cursive; font-size: 1.3rem; color: var(--marigold); }
+.db-names { font-family: "Akaya Kanadaka", cursive; font-size: 1.3rem; color: var(--marigold); }
 .db-score { font-size: .85rem; opacity: .85; }
 .db-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .db-h { min-width: 0; display: grid; place-items: center; min-height: 46px; padding: 4px; border-radius: 8px; background: var(--mehndi); color: #FFF4E4; font-weight: 800; font-size: .74rem; line-height: 1.15; text-align: center; letter-spacing: .02em; overflow-wrap: anywhere; }
-.db-t { min-width: 0; padding: 14px 0; border: 2px solid #4A0A12; border-radius: 10px; background: var(--rani); color: #FFF4E4; font: 800 1.4rem/1 "Shrikhand", cursive; cursor: pointer; transition: transform .12s, background .2s; }
+.db-t { min-width: 0; padding: 14px 0; border: 2px solid #4A0A12; border-radius: 10px; background: var(--rani); color: #FFF4E4; font: 800 1.4rem/1 "Akaya Kanadaka", cursive; cursor: pointer; transition: transform .12s, background .2s; }
 .db-t:hover { transform: translateY(-2px); background: #D81B6A; }
 .db-t.done { background: #8E5A62; color: rgba(255,244,228,.45); }
 .db-card { position: absolute; inset: 52px 12px 12px; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 22px; border-radius: 14px; background: #FFF4E4; text-align: center; animation: pop .3s cubic-bezier(.2,1.4,.4,1) both; overflow: auto; }
@@ -70,7 +70,7 @@ body.shaadi {
 .set:nth-child(2) { border-top-color: var(--mehndi); }
 .set-star { border-top-color: var(--rani); }
 .set-ico { display: block; font-size: 1.8rem; margin-bottom: 6px; }
-.set h3 { margin: 0 0 6px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.2rem; color: var(--maroon); }
+.set h3 { margin: 0 0 6px; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.2rem; color: var(--maroon); }
 .set p { margin: 0; color: var(--muted); font-size: .95rem; }
 .promises { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
 .promises li { position: relative; padding-left: 28px; color: var(--muted); }
@@ -82,7 +82,7 @@ body.shaadi {
 /* 20 questions */
 .qrounds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .qround { padding: 18px 20px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
-.qround h3 { margin: 0 0 6px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.15rem; color: var(--rani); }
+.qround h3 { margin: 0 0 6px; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.15rem; color: var(--rani); }
 .qround ol { margin: 0; padding-left: 26px; }
 .qround li { padding: 4px 0; }
 .qround li::marker { font-weight: 800; color: var(--marigold); }
@@ -92,7 +92,7 @@ body.shaadi {
 .fam { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 .fam-card { display: flex; flex-direction: column; gap: 6px; padding: 18px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); text-decoration: none; transition: transform .15s; }
 .fam-card:hover { transform: translateY(-2px); }
-.fam-card b { font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.2rem; color: var(--maroon); }
+.fam-card b { font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.2rem; color: var(--maroon); }
 .fam-card span { color: var(--muted); font-size: .95rem; }
 .fam-card .board-play { margin-top: auto; color: var(--rani); font-weight: 700; }
 .small-note { margin: 12px 0 0 !important; font-size: .92rem; }
@@ -107,7 +107,7 @@ body.shaadi {
 
 .price-card { display: flex; gap: 22px; align-items: center; padding: 28px 24px; border-radius: 24px; color: #FFF4E4; background: radial-gradient(circle at 50% -40%, #8E1A2C, var(--maroon) 70%); position: relative; overflow: hidden; }
 .price-card::before { content: ""; position: absolute; inset: 8px; border: 2px dashed rgba(242,162,12,.55); border-radius: 18px; pointer-events: none; }
-.seal { flex: none; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; text-align: center; color: var(--maroon); background: radial-gradient(circle, #FFE7A8 0 55%, var(--marigold) 56% 62%, #FFE7A8 63%); border: 3px solid var(--marigold); font-family: Shrikhand, cursive; font-size: 1.02rem; line-height: 1.05; transform: rotate(-8deg); box-shadow: 0 4px 0 #B87600; }
+.seal { flex: none; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; text-align: center; color: var(--maroon); background: radial-gradient(circle, #FFE7A8 0 55%, var(--marigold) 56% 62%, #FFE7A8 63%); border: 3px solid var(--marigold); font-family: Akaya Kanadaka, cursive; font-size: 1.02rem; line-height: 1.05; transform: rotate(-8deg); box-shadow: 0 4px 0 #B87600; }
 .price-text { position: relative; }
 .price-text p { margin: 0 0 10px; color: #F6DDD0; }
 .price-text .price-main { color: var(--marigold); font-weight: 700; font-size: 1.08rem; }

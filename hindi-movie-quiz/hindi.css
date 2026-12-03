@@ -21,7 +21,7 @@
 .wq-next { display: flex; justify-content: flex-end; margin-top: 14px; min-height: 48px; }
 .result { text-align: center; padding: 18px 0 4px; }
 .result:not([hidden]) { animation: pop .4s cubic-bezier(.2,1.4,.4,1) both; }
-.result-score { margin: 0; font-family: "Shrikhand", cursive; font-size: 3rem; line-height: 1; color: var(--rani); }
+.result-score { margin: 0; font-family: "Akaya Kanadaka", cursive; font-size: 3rem; line-height: 1; color: var(--rani); }
 .result-line { margin: 6px 0 18px; font-size: 1.15rem; font-weight: 600; }
 .result-btns { justify-content: center; }
 .result-note { margin: 14px 0 0; font-size: .9rem; color: var(--muted); }
@@ -29,7 +29,7 @@
 .confetti { position: fixed; z-index: 30; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
 .cat-boards { display: grid; gap: 12px; margin-top: 14px; }
 .cat-board { padding: 18px 20px 8px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
-.cat-board h3 { margin: 0 0 6px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.2rem; color: var(--terracotta); }
+.cat-board h3 { margin: 0 0 6px; font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.2rem; color: var(--terracotta); }
 .cats { list-style: none; margin: 0; padding: 0; }
 .cats li { display: grid; grid-template-columns: 88px 1fr; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); }
 .cats .tag { justify-self: start; margin-top: 3px; }

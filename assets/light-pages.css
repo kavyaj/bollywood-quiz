@@ -4,7 +4,7 @@
    /assets/testimonial.css, then its own CSS file for everything page-specific. */
 
 /* The site's self-hosted fonts */
-@font-face { font-family: "Shrikhand"; src: url("/assets/fonts/shrikhand.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Akaya Kanadaka"; src: url("/assets/fonts/akaya-kanadaka.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Mukta"; src: url("/assets/fonts/mukta-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Mukta"; src: url("/assets/fonts/mukta-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Mukta"; src: url("/assets/fonts/mukta-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }

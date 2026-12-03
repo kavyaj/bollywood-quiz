@@ -24,7 +24,7 @@
 .blurb { margin: 2px 0 0; color: var(--muted); }
 .round-end { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 0 8px; text-align: center; }
 .round-score { margin: 0; min-height: 1.4em; font-weight: 600; }
-.round-score.done { font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.4rem; color: var(--green); animation: pop .4s cubic-bezier(.2,1.4,.4,1); }
+.round-score.done { font-family: "Akaya Kanadaka", cursive; font-weight: 400; font-size: 1.4rem; color: var(--green); animation: pop .4s cubic-bezier(.2,1.4,.4,1); }
 .score-pill {
     position: fixed; z-index: 20; right: 20px; bottom: 20px;
     display: flex; align-items: center; gap: 10px;
