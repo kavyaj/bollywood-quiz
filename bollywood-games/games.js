@@ -25,8 +25,8 @@
   if (!spin || !win) return;
 
   var games = [
-    { title: "First Day First Show", href: "/quiz-1/", why: "It's a trivia night. Posters, emoji plots, song clips and one question in office jargon." },
-    { title: "Housefull", href: "/quiz-2/", why: "It's a charades night. Somebody's about to act out a very long film title in 60 seconds." }
+    { title: "First Day First Show", href: "/quiz-1/", why: "Trivia night: posters, emoji plots and song clips." },
+    { title: "Housefull", href: "/quiz-2/", why: "Charades night: someone's about to act out a very long title." }
   ];
   var flicker = ["First Day First Show", "Housefull", "Interval 🍿", "First Day First Show", "Housefull", "Paisa Vasool (soon!)", "Housefull", "First Day First Show"];
   var busy = false;

@@ -1,0 +1,14 @@
+/* BollyQuiz globe (see globe.js). Change the look by setting these variables on .bq-globe or a parent. */
+.bq-globe {
+  --globe-ocean: #6B0F1A; --globe-ocean-hi: #8E1B2B; --globe-land: #FBE6BF;
+  --globe-dot: #FF5C93; --globe-glow: #FFC2D6; --globe-rim: #E9A23B;
+  position: relative; width: 100%; max-width: 360px; margin: 0 auto; text-align: center;
+}
+.bq-globe__canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; }
+.bq-globe__canvas:active { cursor: grabbing; }
+.bq-globe__tip {
+  position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 999px;
+  background: #2A1D17; color: #FFFCF6; font-size: .8rem; font-weight: 700; white-space: nowrap; pointer-events: none;
+}
+.bq-globe__caption { margin: 8px 0 0; font-size: .92rem; font-weight: 700; color: var(--muted, #6F5E52); }
+.bq-globe__list { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

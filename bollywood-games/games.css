@@ -12,6 +12,7 @@ body.filmi {
 .filmi .wrap { position: relative; z-index: 1; }
 .filmi h1, .filmi h2 { color: var(--maroon); }
 .muted { color: var(--muted); }
+.lede-lead { font-size: 1.2rem; font-weight: 700; color: var(--ink); }
 .free-line { margin: 14px 0 0; font-size: .95rem; font-weight: 600; color: var(--muted); }
 
 /* hero art */
@@ -78,7 +79,7 @@ body.filmi {
 .tix-main h3 { margin: 0 0 6px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.6rem; line-height: 1.1; color: var(--ink); }
 .tix-main > p { margin: 0 0 12px; color: var(--muted); }
 .tix-main > p a { color: var(--ink); text-underline-offset: 3px; }
-.tix-main .specs { margin: 0 0 16px; }
+.tix-main .specs { margin: 0 0 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tix-soon { background: transparent; box-shadow: none; border: 2px dashed var(--line); }
 .tix-soon:hover, .js .tix-soon.reveal.in:hover { transform: none; box-shadow: none; }
 .tix-soon .tix-stub { background: var(--line); color: var(--muted); border-radius: 18px 0 0 18px; }
@@ -92,7 +93,7 @@ body.filmi {
   margin: 18px 0 0; padding: 20px 22px; border-radius: 20px; background: var(--marigold-soft);
 }
 .reel h3 { margin: 0 0 2px; font-size: 1.1rem; }
-.reel-why { margin: 0; color: var(--muted); min-height: 3.1em; }
+.reel-why { margin: 0; color: var(--muted); }
 .reel-window {
   grid-row: span 2; display: grid; place-items: center; width: 210px; height: 72px; padding: 0 12px;
   border-radius: 14px; border: 4px solid var(--maroon); background: #FFF8EC;
@@ -107,12 +108,7 @@ body.filmi {
 .reel .btn { border: 0; cursor: pointer; font-size: 1rem; background: var(--maroon); }
 
 /* parties */
-.party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 0; }
-.party-card { padding: 18px 20px 6px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
-.party-card h3 { margin: 0 0 6px; font-size: 1.1rem; }
-.plan-h { margin: 26px 0 6px; font-size: 1.15rem; }
 .plan span a { color: var(--ink); text-underline-offset: 3px; }
-.note a, .muted a { color: var(--ink); text-underline-offset: 3px; }
 
 /* occasions */
 .occ-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 0; }
@@ -124,6 +120,13 @@ body.filmi {
 @keyframes wiggle { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
 .occ b { font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.2rem; color: var(--maroon); }
 .occ span:last-child { color: var(--muted); font-size: .95rem; }
+
+/* about me, with the globe */
+.about-me > p, .about-me p { color: var(--muted); }
+.about-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: center; margin-top: 8px; }
+.about-grid p { margin: 0 0 10px; }
+.about-grid p a { color: var(--ink); text-underline-offset: 3px; }
+.about-grid .bq-globe { max-width: 300px; }
 
 /* other tiny games: a quiet list of links */
 .tiny-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
@@ -141,7 +144,8 @@ body.filmi {
   .reel { grid-template-columns: 1fr; text-align: center; justify-items: center; }
   .reel-window { grid-row: auto; width: 100%; max-width: 260px; }
   .reel-btns { justify-content: center; }
-  .party-grid, .occ-grid, .tiny-list { grid-template-columns: 1fr; }
+  .occ-grid, .tiny-list, .about-grid { grid-template-columns: 1fr; }
+  .tix-main .specs { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
