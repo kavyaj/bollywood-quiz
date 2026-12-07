@@ -1,0 +1,151 @@
+/* Bollywood games hub: a cinema-night look on top of the shared landing styles.
+   Motion: marquee bulbs chase, the clapperboard snaps, popcorn pops, confetti drifts, cards rise in on scroll.
+   All of it stops for people who ask for reduced motion (see the bottom, and light-pages.css). */
+
+body.filmi {
+  --maroon: #6B0F1A;
+  background:
+    radial-gradient(circle at 10% 14%, rgba(233,162,59,.10) 0 130px, transparent 131px),
+    radial-gradient(circle at 94% 48%, rgba(214,69,122,.07) 0 170px, transparent 171px),
+    var(--bg);
+}
+.filmi .wrap { position: relative; z-index: 1; }
+.filmi h1, .filmi h2 { color: var(--maroon); }
+.muted { color: var(--muted); }
+.free-line { margin: 14px 0 0; font-size: .95rem; font-weight: 600; color: var(--muted); }
+
+/* hero art */
+.spin-slow { animation: spin 70s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.bulb { fill: #FFE7A3; animation: chase 1.2s steps(1) infinite; animation-delay: calc(var(--i) * .4s); }
+@keyframes chase { 0% { fill: #FFE7A3; } 33% { fill: #E9A23B; opacity: .55; } 66% { fill: #FFE7A3; opacity: 1; } }
+.clap-arm { transform-box: fill-box; transform-origin: 0% 100%; animation: clap 3.2s ease-in infinite; }
+@keyframes clap { 0%, 70% { transform: rotate(-20deg); } 78% { transform: rotate(0); } 82% { transform: rotate(-3deg); } 86%, 100% { transform: rotate(0); } }
+.clapper { transform-box: fill-box; transform-origin: center bottom; animation: clapshake 3.2s ease-out infinite; }
+@keyframes clapshake { 0%, 77% { transform: none; } 80% { transform: translateY(1px) rotate(-1deg); } 84% { transform: none; } }
+.kernel { transform-box: fill-box; transform-origin: center; animation: pop-up 2.4s ease-out infinite; opacity: 0; }
+.kernel.k2 { animation-delay: .8s; }
+.kernel.k3 { animation-delay: 1.6s; }
+@keyframes pop-up {
+  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+  10% { opacity: 1; }
+  45% { transform: translate(var(--kx, -6px), -44px) scale(1); opacity: 1; }
+  80% { transform: translate(calc(var(--kx, -6px) * 2), -4px) rotate(120deg); opacity: 0; }
+  100% { opacity: 0; }
+}
+.kernel.k2 { --kx: 4px; }
+.kernel.k3 { --kx: 9px; }
+
+/* drifting confetti in the page background */
+.confetti { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; overflow: hidden; pointer-events: none; z-index: 0; }
+.confetti i { position: absolute; top: -20px; left: var(--x); width: 9px; height: 13px; border-radius: 3px; opacity: .45; animation: drift var(--t) linear infinite; animation-delay: var(--dl); }
+.confetti i.m { background: var(--marigold); }
+.confetti i.r { background: var(--rani); }
+.confetti i.g { background: var(--green); border-radius: 50%; width: 9px; height: 9px; }
+@keyframes drift {
+  0% { transform: translate(0, -20px) rotate(0) scale(var(--s)); }
+  50% { transform: translate(28px, 50vh) rotate(200deg) scale(var(--s)); }
+  100% { transform: translate(-12px, 105vh) rotate(400deg) scale(var(--s)); }
+}
+
+/* scroll reveal (only when JS runs, so the page never hides content without it) */
+.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,1.2,.4,1); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* game tickets */
+.tix { display: grid; gap: 16px; margin: 18px 0 0; }
+.tix-card {
+  position: relative; display: grid; grid-template-columns: 64px 1fr;
+  background: var(--card); border-radius: 20px; box-shadow: var(--shadow);
+}
+.js .tix-card.reveal.in { transition: opacity .6s ease, transform .35s cubic-bezier(.2,1.4,.4,1), box-shadow .3s; }
+.tix-card:nth-child(1) { --tilt: -.6deg; }
+.tix-card:nth-child(2) { --tilt: .6deg; }
+.tix-card, .js .tix-card.reveal.in { transform: rotate(var(--tilt, 0)); }
+.tix-card:hover, .js .tix-card.reveal.in:hover { transform: rotate(0) translateY(-3px); box-shadow: 0 2px 4px rgba(42,29,23,.06), 0 16px 34px rgba(42,29,23,.12); }
+.tix-stub {
+  position: relative; display: grid; place-items: center;
+  border-radius: 20px 0 0 20px; background: var(--rani); color: #fff;
+  border-right: 3px dashed var(--bg);
+}
+.tix-card:nth-child(2) .tix-stub { background: var(--green); }
+.tix-stub span { writing-mode: vertical-rl; transform: rotate(180deg); font-family: "Shrikhand", cursive; font-size: 1.25rem; letter-spacing: .04em; }
+.tix-stub::before, .tix-stub::after { content: ""; position: absolute; right: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); }
+.tix-stub::before { top: -10px; }
+.tix-stub::after { bottom: -10px; }
+.tix-main { padding: 20px 22px 22px; min-width: 0; }
+.tix-kind { margin: 0 0 2px; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--terracotta); }
+.tix-main h3 { margin: 0 0 6px; font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.6rem; line-height: 1.1; color: var(--ink); }
+.tix-main > p { margin: 0 0 12px; color: var(--muted); }
+.tix-main > p a { color: var(--ink); text-underline-offset: 3px; }
+.tix-main .specs { margin: 0 0 16px; }
+.tix-soon { background: transparent; box-shadow: none; border: 2px dashed var(--line); }
+.tix-soon:hover, .js .tix-soon.reveal.in:hover { transform: none; box-shadow: none; }
+.tix-soon .tix-stub { background: var(--line); color: var(--muted); border-radius: 18px 0 0 18px; }
+.tix-soon h3 { opacity: .6; }
+.tix-soon .tix-main { padding-top: 16px; padding-bottom: 14px; }
+.tix-soon .tix-main > p:last-child { margin: 0; }
+
+/* the reel picker */
+.reel {
+  display: grid; grid-template-columns: 1fr auto; gap: 14px 18px; align-items: center;
+  margin: 18px 0 0; padding: 20px 22px; border-radius: 20px; background: var(--marigold-soft);
+}
+.reel h3 { margin: 0 0 2px; font-size: 1.1rem; }
+.reel-why { margin: 0; color: var(--muted); min-height: 3.1em; }
+.reel-window {
+  grid-row: span 2; display: grid; place-items: center; width: 210px; height: 72px; padding: 0 12px;
+  border-radius: 14px; border: 4px solid var(--maroon); background: #FFF8EC;
+  font-family: "Shrikhand", cursive; font-size: 1.15rem; line-height: 1.1; text-align: center; color: var(--rani);
+  box-shadow: inset 0 6px 10px rgba(42,29,23,.12); overflow: hidden;
+}
+.reel-window span { display: block; }
+.reel-window.spinning span { animation: blur-roll .09s linear infinite; }
+@keyframes blur-roll { from { transform: translateY(-30%); opacity: .5; } to { transform: translateY(30%); opacity: .5; } }
+.reel-window.landed span { animation: pop .4s cubic-bezier(.2,1.6,.4,1) both; }
+.reel-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.reel .btn { border: 0; cursor: pointer; font-size: 1rem; background: var(--maroon); }
+
+/* parties */
+.party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 0; }
+.party-card { padding: 18px 20px 6px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
+.party-card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.plan-h { margin: 26px 0 6px; font-size: 1.15rem; }
+.plan span a { color: var(--ink); text-underline-offset: 3px; }
+.note a, .muted a { color: var(--ink); text-underline-offset: 3px; }
+
+/* occasions */
+.occ-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 0; }
+.occ { display: flex; flex-direction: column; gap: 3px; padding: 18px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); text-decoration: none; }
+.js .occ.reveal.in { transition: opacity .6s ease, transform .2s; }
+.occ:hover, .js .occ.reveal.in:hover { transform: translateY(-3px); }
+.occ-ico { font-size: 1.8rem; line-height: 1; margin-bottom: 4px; display: inline-block; }
+.occ:hover .occ-ico { animation: wiggle .5s ease-in-out; }
+@keyframes wiggle { 25% { transform: rotate(-12deg); } 75% { transform: rotate(10deg); } }
+.occ b { font-family: "Shrikhand", cursive; font-weight: 400; font-size: 1.2rem; color: var(--maroon); }
+.occ span:last-child { color: var(--muted); font-size: .95rem; }
+
+/* other tiny games: a quiet list of links */
+.tiny-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; }
+.tiny-list li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.tiny-list .ico { font-size: 1.2rem; line-height: 1.4; }
+.tiny-list a { display: block; font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
+.tiny-list div span { display: block; color: var(--muted); font-size: .92rem; line-height: 1.4; }
+
+.cta svg { width: 100px; }
+
+@media (max-width: 620px) {
+  .tix-card { grid-template-columns: 44px 1fr; --tilt: 0deg !important; }
+  .tix-stub span { font-size: 1rem; }
+  .tix-main { padding: 18px 16px 18px; }
+  .reel { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  .reel-window { grid-row: auto; width: 100%; max-width: 260px; }
+  .reel-btns { justify-content: center; }
+  .party-grid, .occ-grid, .tiny-list { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .kernel { opacity: 0; }
+  .js .reveal { opacity: 1; transform: none; }
+}
