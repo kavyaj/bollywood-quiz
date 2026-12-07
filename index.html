@@ -694,6 +694,11 @@ kbd {
 .wall li:nth-child(1) { rotate: -4deg; } .wall li:nth-child(2) { rotate: 3deg; margin-top: 1.5rem; } .wall li:nth-child(3) { rotate: -2deg; }
 .wall li:nth-child(4) { rotate: 4deg; margin-top: 1.2rem; } .wall li:nth-child(5) { rotate: -3deg; }
 .wall .polaroid:hover { rotate: 0deg; transform: scale(1.04); z-index: 2; }
+.story-world { display: grid; grid-template-columns: 1.1fr .9fr; gap: 3.5rem; align-items: center; margin-top: 5rem; }
+.story-world p { margin: 0 0 1rem; font-size: 1.2rem; line-height: 1.65; max-width: 44ch; }
+.story-world a { color: var(--pink-dark); text-underline-offset: 3px; font-weight: 700; }
+.story-world .bq-globe { max-width: 380px; --muted: var(--maroon); }
+@media (max-width: 900px) { .story-world { grid-template-columns: 1fr; gap: 2rem; margin-top: 3.5rem; } }
 @media (max-width: 900px) { .story-grid { grid-template-columns: 1fr; } .wall { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 560px) { .wall { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; } .wall li:nth-child(5) { display: none; } }
 
@@ -743,6 +748,7 @@ kbd {
 }
 </style>
 <link rel="stylesheet" href="/assets/testimonial.css">
+<link rel="stylesheet" href="/assets/globe/globe.css">
 <link rel="stylesheet" href="/assets/footer.css">
 </head>
 <body>
@@ -1073,6 +1079,13 @@ kbd {
         <li class="polaroid"><img src="assets/party/poster-jutti.jpg" width="570" height="760" alt="Illustration of a sneaker next to an embroidered jutti" loading="lazy"></li>
         <li class="polaroid"><img src="assets/party/poster-nalayak.jpg" width="570" height="760" alt="Retro poster of a woman in sunglasses reading Tussi ja rahe ho? Jaldi jao. Nalayak" loading="lazy"></li>
       </ul>
+      <div class="story-world">
+        <div>
+          <p>Since then, BollyQuiz games have been played by groups in cities across the world.</p>
+          <p>I'm always working on new boards, so if there's a category you'd love to see, <a href="https://tally.so/r/GeKdNe" target="_blank" rel="noopener" data-umami-event="suggest-category-click" data-umami-event-location="home-story">tell me!</a></p>
+        </div>
+        <div class="bq-globe" data-src="/assets/globe/places.json"></div>
+      </div>
     </div>
   </section>
 
@@ -1535,5 +1548,6 @@ kbd {
   })();
 })();
 </script>
+<script src="/assets/globe/globe.js" defer></script>
 </body>
 </html>
