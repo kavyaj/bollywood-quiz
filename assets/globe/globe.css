@@ -1,0 +1,24 @@
+/* BollyQuiz globe (see globe.js). Change the look by setting these variables on .bq-globe or a parent. */
+.bq-globe {
+  --globe-ocean: #6B0F1A; --globe-ocean-hi: #8E1B2B; --globe-land: #FBE6BF;
+  --globe-dot: #FF5C93; --globe-glow: #FFC2D6; --globe-rim: #E9A23B;
+  width: 100%; max-width: 360px; margin: 0 auto; text-align: center;
+}
+.bq-globe__stage { position: relative; }
+.bq-globe__canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; border-radius: 50%; }
+.bq-globe__canvas:active { cursor: grabbing; }
+.bq-globe__tip {
+  position: absolute; transform: translate(-50%, -100%); padding: 3px 10px; border-radius: 999px;
+  background: #2A1D17; color: #FFFCF6; font-size: .8rem; font-weight: 700; white-space: nowrap; pointer-events: none;
+}
+.bq-globe__zoom { position: absolute; right: 2%; bottom: 4%; display: grid; gap: 6px; }
+.bq-globe__zoom button {
+  width: 34px; height: 34px; padding: 0; border: 2px solid var(--globe-rim); border-radius: 50%;
+  background: #FFFCF6; color: #2A1D17; font: 700 1.2rem/1 system-ui, sans-serif; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(42,29,23,.25); transition: transform .15s;
+}
+.bq-globe__zoom button:hover { transform: scale(1.08); }
+.bq-globe__zoom button:active { transform: scale(.94); }
+.bq-globe__caption { margin: 8px 0 0; font-size: .92rem; font-weight: 700; color: var(--muted, #6F5E52); }
+.bq-globe__list { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bq-globe__hint { display: block; margin-top: 2px; font-size: .78rem; font-weight: 600; opacity: .75; }
