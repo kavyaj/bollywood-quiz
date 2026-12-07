@@ -105,7 +105,7 @@
     cap.className = "bq-globe__caption";
     cap.textContent = p.length + " cities in " + Object.keys(countries).length + " countries, and counting";
     var hint = document.createElement("span"); hint.className = "bq-globe__hint";
-    hint.textContent = "Drag to spin. Double-click to zoom.";
+    hint.textContent = window.matchMedia && window.matchMedia("(pointer: coarse)").matches ? "Tap a dot for the city. Drag to spin, pinch to zoom." : "Hover a dot for the city. Drag to spin, double-click to zoom.";
     cap.appendChild(hint);
     this.el.appendChild(cap);
     var ul = document.createElement("ul"); ul.className = "bq-globe__list";
@@ -285,8 +285,8 @@
     }
     document.addEventListener("visibilitychange", function () { if (!document.hidden) self.invalidate(); });
     cv.addEventListener("pointerdown", function (e) {
-      self.pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
-      cv.setPointerCapture(e.pointerId); self.tip.hidden = true; self.tLon = self.tLat = null;
+      self.pointers[e.pointerId] = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
+      cv.setPointerCapture(e.pointerId); self.tip.hidden = true; clearTimeout(self.tipTimer); self.tLon = self.tLat = null;
       var ids = Object.keys(self.pointers);
       if (ids.length === 2) self.pinch = self.span();
       self.drag = ids.length === 1 ? { x: e.clientX, y: e.clientY } : null;
@@ -307,9 +307,18 @@
         }
       } else self.showTip(e);
     });
-    var end = function (e) { delete self.pointers[e.pointerId]; self.drag = null; self.pinch = 0; self.invalidate(); };
+    var end = function (e) {
+      var p = self.pointers[e.pointerId];
+      // a tap (finger or click that hardly moved) shows the city name; on a touch screen there is no hover
+      if (e.type === "pointerup" && p && Object.keys(self.pointers).length === 1 && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 10) {
+        self.showTip(e, e.pointerType === "mouse" ? 8 : 18);
+        clearTimeout(self.tipTimer);
+        if (!self.tip.hidden && e.pointerType !== "mouse") self.tipTimer = setTimeout(function () { self.tip.hidden = true; }, 3500);
+      }
+      delete self.pointers[e.pointerId]; self.drag = null; self.pinch = 0; self.invalidate();
+    };
     cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
-    cv.addEventListener("pointerleave", function () { self.tip.hidden = true; });
+    cv.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") self.tip.hidden = true; });
     cv.addEventListener("dblclick", function (e) { self.zoomTo(e); });
     cv.addEventListener("wheel", function (e) {
       if (!e.ctrlKey && !e.metaKey) return;                  // plain scrolling keeps scrolling the page
@@ -333,16 +342,18 @@
     this.zoomBy(this.tZoom >= MAX_ZOOM - 0.1 ? 1 / MAX_ZOOM : 2);
   };
 
-  Globe.prototype.showTip = function (e) {
+  Globe.prototype.showTip = function (e, pad) {
     var b = this.canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, hit = null, best = 1e9;
     this.dots.forEach(function (d) {
       var dist = Math.hypot(d.x - x, d.y - y);
-      if (dist < d.r + 8 && dist < best) { best = dist; hit = d; }
+      if (dist < d.r + (pad || 8) && dist < best) { best = dist; hit = d; }
     });
     if (!hit) { this.tip.hidden = true; return; }
     this.tip.textContent = hit.d.city;
-    this.tip.style.left = hit.x + "px"; this.tip.style.top = (hit.y - hit.r - 6) + "px";
     this.tip.hidden = false;
+    var half = this.tip.offsetWidth / 2;                    // keep the label inside the globe's box
+    this.tip.style.left = Math.max(half, Math.min(this.size - half, hit.x)) + "px";
+    this.tip.style.top = Math.max(this.tip.offsetHeight + 2, hit.y - hit.r - 6) + "px";
   };
 
   function init(root) {
