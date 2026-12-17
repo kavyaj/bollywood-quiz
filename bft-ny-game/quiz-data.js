@@ -71,8 +71,8 @@ const QUIZ = {
         {
           id: "c5",
           title: "Fit Charades",
-          instruction: "One actor, no talking. The actor and whoever guesses it both get the stubs.",
-          blurb: "One person acts out a fitness word. The room shouts guesses. Actor and guesser both win.",
+          instruction: "One actor, no talking. Only the actor gets the stubs.",
+          blurb: "One person acts out a fitness word. The room shouts guesses. Only the actor wins.",
           cells: [
             { points: 10, promptType: "timer", seconds: 60, prompt: "Actor: take card 10", answer: "Protein shake" },
             { points: 20, promptType: "timer", seconds: 60, prompt: "Actor: take card 20", answer: "Hyrox" },
