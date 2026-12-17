@@ -77,6 +77,9 @@
   #rules ol { margin: 10px 0 24px; padding-left: 22px; font-size: 18px; }
   #rules li { padding: 7px 0 7px 4px; }
   #rules li::marker { font-weight: 700; }
+  #rules h2 { font-size: 20px; margin-top: 8px; }
+  #rules ul:not(.scale) { margin: 6px 0 24px; padding-left: 22px; font-size: 18px; }
+  #rules ul:not(.scale) li { padding: 7px 0 7px 4px; }
   .reset { width: 100%; margin-top: 22px; }
   .reset:disabled { opacity: .5; cursor: default; }
   .eyebrow { margin: 6px 0 0; color: var(--soft); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
@@ -128,11 +131,16 @@
     <div class="top"><h1 tabindex="-1">How to run it</h1><p>Keep this off the TV</p></div>
     <ul class="scale" id="scale" aria-label="Points and stubs"></ul>
     <ol>
-      <li>Read the question, say “Hands!”, and pick the first hand you see. Too close to call? Pick whoever has no stubs yet.</li>
-      <li>Wrong answers cost nothing and pass on. After three misses, reveal the answer.</li>
-      <li>Whoever wins a tile gets one guess at the hidden drawing (5 stubs), then sits out the next tile.</li>
-      <li>10 points = 1 stub. In whole-room votes, everyone who's right gets 1 stub.</li>
+      <li>Read the question, say “Hands!”, and pick the first hand you see.</li>
+      <li>Wrong answers cost nothing and pass on.</li>
+      <li>10 points = 1 stub. In whole-room votes, everyone who's right gets 1 stub. In Fit Charades, only the actor gets stubs.</li>
+      <li>This sheet and the TV aren't linked. Marking a tile done here doesn't lift it on the TV.</li>
     </ol>
+    <h2>Bonuses</h2>
+    <ul>
+      <li><b>Hidden drawing:</b> whoever wins a tile gets one guess at it, worth 5 stubs.</li>
+      <li><b>Which workout is it?</b> (Round 2) A bonus stub for naming the coach who drew it.</li>
+    </ul>
   </div>
 </main>
 <footer id="bar"></footer>
@@ -194,7 +202,7 @@
       ${c.choices ? `<p class="opts">${c.choices.map(esc).join(" <span>or</span> ")}</p>` : ""}
       <div class="answer">${answer}</div>
       <ul class="after">
-        <li><small>${isCharades(col) ? "Actor and guesser each get" : col.payout ? "Everyone who's right gets" : "Winner gets"}</small><b>${esc(col.payout ? "1 stub" : stubs(col, c))}</b></li>
+        <li><small>${isCharades(col) ? "Actor gets" : col.payout ? "Everyone who's right gets" : "Winner gets"}</small><b>${esc(col.payout ? "1 stub" : stubs(col, c))}</b></li>
         <li><small>${col.payout ? "Hidden drawing" : "Then one guess at the drawing (5 stubs)"}</small><b>${esc(b.hiddenImageAnswer)}</b></li>
       </ul>`;
   }
