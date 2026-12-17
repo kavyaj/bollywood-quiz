@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The BFT Quiz</title>
+<link rel="stylesheet" href="assets/board-intro.css">
+<link rel="stylesheet" href="assets/board.css">
+</head>
+<body>
+<div class="sunburst"></div>
+<div id="board-view"></div>
+<div id="question-view" hidden></div>
+<div id="help" hidden>
+  <div class="help-card frame"><div id="help-content"></div></div>
+</div>
+
+<script src="quiz-data.js"></script>
+<script>
+window.BOARD_CONFIG = {
+  appId: "bft-quiz",
+  storageKey: "bft-quiz:session",
+  downloadPrefix: "bft-quiz",
+  help: {
+    sections: [
+      { title: "Question", keys: [
+        ["<kbd>Space</kbd> / <kbd>Enter</kbd>", "Reveal the answer"],
+        ["<kbd>R</kbd>", "Replay the sound"],
+        ["<kbd>Backspace</kbd>", "Back to the board, tile <b>not</b> lifted"],
+        ["Then <kbd>Space</kbd>", "Back to the board and lift the tile"]
+      ] },
+      { title: "Timer tiles", keys: [
+        ["<kbd>Space</kbd>", "Start the clock, then reveal"],
+        ["<kbd>R</kbd>", "Restart the clock"]
+      ] }
+    ],
+    notes: [
+      "<b>A turn:</b> read the question, say “Hands!”, and pick the first hand you see. A wrong answer passes on. After three misses, reveal it. Whoever wins a tile gets one guess at the hidden drawing, then sits out the next tile.",
+      "The game saves itself in this browser, so a closed tab picks up where you left off."
+    ]
+  }
+};
+</script>
+<script src="assets/board-intro.js"></script>
+<script src="assets/timer.js"></script>
+<script src="assets/board-ui.js"></script>
+<script src="assets/board.js"></script>
+</body>
+</html>
