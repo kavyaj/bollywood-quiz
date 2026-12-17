@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F6FBFD">
-<title>Host sheet: The BFT Quiz</title>
+<title>Host Answer Sheet: The BFT Quiz</title>
 <meta name="claude:search" content="Host answer sheet for The BFT Quiz, a party quiz board. The host taps a category and points value on their phone to see the question, answer and stubs to give, then marks the tile done. Pale page with dark tiles, gold answers and cyan accents.">
 <style>
   @font-face {
@@ -77,8 +77,14 @@
   #rules ol { margin: 10px 0 24px; padding-left: 22px; font-size: 18px; }
   #rules li { padding: 7px 0 7px 4px; }
   #rules li::marker { font-weight: 700; }
-  #rules .plain { width: 100%; }
-  #rules .credit { margin-top: 24px; color: var(--soft); font-size: 14px; }
+  .reset { width: 100%; margin-top: 22px; }
+  .reset:disabled { opacity: .5; cursor: default; }
+  .eyebrow { margin: 6px 0 0; color: var(--soft); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .scale { list-style: none; margin: 0 0 22px; padding: 0; }
+  .scale li { display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 18px; }
+  .scale li:first-child { border-top: 0; }
+  .scale .tix { display: flex; gap: 3px; }
+  .scale svg { display: block; }
   a { color: inherit; }
 
   /* Bottom bar, in thumb reach */
@@ -115,18 +121,18 @@
 </head>
 <body>
 <main>
+  <p class="eyebrow" id="eyebrow">Host Answer Sheet</p>
   <div id="round"></div>
   <div id="tile" hidden></div>
   <div id="rules" hidden>
     <div class="top"><h1 tabindex="-1">How to run it</h1><p>Keep this off the TV</p></div>
+    <ul class="scale" id="scale" aria-label="Points and stubs"></ul>
     <ol>
       <li>Read the question, say “Hands!”, and pick the first hand you see. Too close to call? Pick whoever has no stubs yet.</li>
       <li>Wrong answers cost nothing and pass on. After three misses, reveal the answer.</li>
       <li>Whoever wins a tile gets one guess at the hidden drawing (5 stubs), then sits out the next tile.</li>
       <li>10 points = 1 stub. In whole-room votes, everyone who's right gets 1 stub.</li>
     </ol>
-    <button class="plain" id="reset"></button>
-    <p class="credit">Row erg recording by DBS_Sounds on Freesound, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, trimmed.</p>
   </div>
 </main>
 <footer id="bar"></footer>
@@ -162,7 +168,8 @@
       ${b.columns.map(col => `<section class="cat"><h2>${esc(col.title)}</h2><div class="row">${col.cells.map(c => {
         const id = idOf(b, col, c), d = done.has(id);
         return `<button class="num${d ? " done" : ""}" data-tile="${id}" aria-label="${esc(col.title)}, ${c.points} points${d ? ", done" : ""}">${d ? "✓ " : ""}${c.points}</button>`;
-      }).join("")}</div></section>`).join("")}`;
+      }).join("")}</div></section>`).join("")}
+      <button class="plain reset" id="reset" data-reset="${b.id}"${doneIn(b) ? "" : " disabled"}>${resetText(b)}</button>`;
   }
 
   function askHTML(col, c) {
@@ -201,7 +208,9 @@
         }).join("")}<button class="tab" data-go="rules" ${view === "rules" ? 'aria-current="page"' : ""}>Rules</button></nav>`;
   }
 
-  const resetLabel = () => { $("reset").dataset.armed = ""; $("reset").textContent = done.size ? `Start over: clear ${done.size} done tile${done.size > 1 ? "s" : ""}` : "No tiles marked done yet"; $("reset").disabled = !done.size; };
+  const resetText = b => doneIn(b) ? `Start over: clear ${doneIn(b)} done tile${doneIn(b) > 1 ? "s" : ""} in this round` : "No tiles marked done in this round";
+  const TICKET = `<svg width="24" height="16" viewBox="0 0 30 20" aria-hidden="true"><path d="M2 1h26a1 1 0 0 1 1 1v4.5a3.5 3.5 0 0 0 0 7V18a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-4.5a3.5 3.5 0 0 0 0-7V2a1 1 0 0 1 1-1z" fill="#35B6EA" stroke="#0B1F2A" stroke-width="1.5"/><path d="M21 3v14" stroke="#0B1F2A" stroke-width="1.5" stroke-dasharray="2 2"/></svg>`;
+  $("scale").innerHTML = [10, 20, 30, 40, 50].map(p => `<li><b>${p} points</b><span class="tix">${TICKET.repeat(p / 10)}</span><span>${p / 10} stub${p > 10 ? "s" : ""}</span></li>`).join("");
 
   /* The address decides the view, so the phone's own Back button closes a tile */
   function show(moveFocus) {
@@ -210,7 +219,8 @@
     const b = tiles[h] ? tiles[h].b : QUIZ.boards.find(x => `round-${x.id}` === h) || QUIZ.boards[0];
     if ($("card").open) $("card").close();
     ["round", "tile", "rules"].forEach(v => { $(v).hidden = v !== view; });
-    if (view === "tile") drawTile(h); else if (view === "round") { drawRound(b); } else resetLabel();
+    if (view === "tile") drawTile(h); else if (view === "round") drawRound(b);
+    $("eyebrow").hidden = view === "tile";
     drawBar(view, b, h);
     const back = view === "round" && lastTile && tiles[lastTile].b === b;
     window.scrollTo(0, back ? lastScroll : 0);
@@ -236,9 +246,10 @@
       $("card").showModal();
     }
     else if ("hide" in d) $("card").close();
-    else if (t.id === "reset") {
-      if (t.dataset.armed) { clearTimeout(armTimer); done.clear(); save(); resetLabel(); drawBar("rules"); }
-      else { t.dataset.armed = "1"; t.textContent = "Tap again to clear them all"; armTimer = setTimeout(resetLabel, 4000); }
+    else if ("reset" in d) {
+      const b = QUIZ.boards.find(x => String(x.id) === d.reset);
+      if (t.dataset.armed) { clearTimeout(armTimer); b.columns.forEach(col => col.cells.forEach(c => done.delete(idOf(b, col, c)))); save(); drawRound(b); drawBar("round", b); }
+      else { t.dataset.armed = "1"; t.textContent = "Tap again to clear this round"; armTimer = setTimeout(() => { t.dataset.armed = ""; t.textContent = resetText(b); }, 4000); }
     }
   });
   window.addEventListener("hashchange", () => show(true));
