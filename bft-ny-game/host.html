@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Host sheet: The BFT Quiz</title>
+<meta name="claude:search" content="Host answer sheet for The BFT Quiz, a party quiz board. Lists every question and answer by round, category and points, plus host rules and actor cards. Made to read on a phone.">
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; color: #0B1F2A; max-width: 900px; margin: 0 auto; padding: 20px; }
+  h1 { margin: 0 0 4px; } h2 { margin: 0 0 6px; }
+  body { background: #fff; }
+  section { break-before: page; padding-top: 20px; scroll-margin-top: 56px; }
+  nav { position: sticky; top: 0; display: flex; gap: 6px; padding: 8px 0; background: #fff; }
+  nav a { flex: 1; display: grid; place-items: center; min-height: 40px; text-align: center; background: #0B1F2A; color: #fff; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  @media print { nav { display: none; } }
+  @media (max-width: 600px) { body { padding: 12px; font-size: 16px; } td:first-child { width: 62px; } td:first-child small { display: block; font-weight: 400; } .card { font-size: 21px; padding: 22px 12px; } }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 14px; break-inside: avoid; }
+  caption { text-align: left; font-weight: 700; padding: 4px 0; }
+  caption span { font-weight: 400; }
+  td { border: 1px solid #9DB4BE; padding: 5px 8px; vertical-align: top; }
+  td:first-child { width: 120px; font-weight: 700; white-space: nowrap; }
+  small { color: #48616C; }
+  .card { border: 2px dashed #0B1F2A; border-radius: 12px; padding: 34px 20px; margin-bottom: 18px; text-align: center; font-size: 28px; font-weight: 700; break-inside: avoid; }
+  summary { cursor: pointer; font-weight: 700; }
+  .card small { display: block; font-size: 16px; font-weight: 400; }
+</style>
+</head>
+<body>
+<h1>Host sheet</h1>
+<p><b>Keep this off the TV.</b></p>
+<nav><a href="#round-1">Round 1</a><a href="#round-2">Round 2</a><a href="#round-3">Round 3</a><a href="#actors">Actors</a></nav>
+<ul>
+  <li>Read the question, say “Hands!”, and pick the first hand you see. Too close to call? Pick whoever has no stubs yet.</li>
+  <li>Wrong answers cost nothing and pass on. After three misses, reveal the answer.</li>
+  <li>Whoever wins a tile gets one guess at the hidden drawing (5 stubs), then sits out the next tile.</li>
+  <li>10 points = 1 stub. In whole-room votes, everyone who's right gets 1 stub.</li>
+</ul>
+<div id="out"></div>
+<p><small>Row erg recording by DBS_Sounds on Freesound, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, trimmed.</small></p>
+<script src="quiz-data.js"></script>
+<script>
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const isFile = c => c.promptType === "image" || c.promptType === "audio";
+  const stubs = (col, c) => col.payout ? col.payout : `${c.points / 10} stub${c.points > 10 ? "s" : ""}`;
+  const rounds = QUIZ.boards.map(b => `<section id="round-${b.id}"><h2>${esc(b.title)}</h2>
+    <p><b>Hidden drawing:</b> ${esc(b.hiddenImageAnswer)}</p>
+    ${b.columns.map(col => `<table><caption>${esc(col.title)} <span>${esc(col.instruction)}</span></caption>
+      ${col.cells.map(c => `<tr><td>${c.points} <small>${esc(stubs(col, c))}</small></td>
+        <td>${isFile(c) ? "" : `<small>${esc(c.prompt)}</small><br>`}${col.title === "Fit Charades" ? `<details><summary>Show word</summary><b>${esc(c.answer)}</b></details>` : `<b>${esc(c.answer)}</b>`}${c.answerNote ? `<br><small>${esc(c.answerNote)}</small>` : ""}</td></tr>`).join("")}
+    </table>`).join("")}</section>`).join("");
+  const acting = QUIZ.boards.flatMap(b => b.columns).find(c => c.title === "Fit Charades");
+  document.getElementById("out").innerHTML = rounds +
+    `<section id="actors"><h2>Actor cards</h2>${acting.cells.map(c => `<details class="card"><summary>Card ${c.points}</summary>${esc(c.answer)}<small>Act it out, no talking.</small></details>`).join("")}</section>`;
+</script>
+</body>
+</html>
