@@ -343,6 +343,17 @@ body {
   --fit: 1;
 }
 #question-view > .sunburst { z-index: 0; }
+/* The tile's face while it grows into the question (board.js, zoomQuestion) */
+.q-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: #1C4254;   /* same as the highlighted tile */
+  color: var(--paper);
+  line-height: 1;
+}
 
 .q-frame {
   flex: 1;

@@ -470,8 +470,58 @@
     if (state.current && currentCell().cell.promptType === "audio") showAudioError(audioSrc);
   });
 
+  // ------------------------------------------------ open / close animation
+  // The tile grows into the question screen, and closing runs the same thing backwards.
+  let zoomAnims = [], zoomCleanup = null;
+  const tileAt = (boardId, col, row) => boardEls[boardId].cells[row][col].firstElementChild;
+
+  function stopZoom() {
+    zoomAnims.forEach(a => a.cancel());
+    zoomAnims = [];
+    if (zoomCleanup) zoomCleanup();
+    zoomCleanup = null;
+  }
+
+  function zoomQuestion(tile, opening, done) {
+    stopZoom();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { done(); return; }
+    const t = tile.getBoundingClientRect(), s = qv.getBoundingClientRect();
+    const num = $(".num", tile);
+    // A copy of the tile's face, stretched over the question until there's room to show it.
+    const cover = document.createElement("div");
+    cover.className = "q-cover";
+    cover.innerHTML = `<span class="display">${num.textContent}</span>`;
+    cover.firstChild.style.fontSize = getComputedStyle(num).fontSize;
+    qv.appendChild(cover);
+    tile.style.visibility = "hidden";
+    zoomCleanup = () => { cover.remove(); tile.style.visibility = ""; };
+
+    const run = (el, frames, ms, delay, easing = "ease") => zoomAnims.push(
+      el.animate(opening ? frames : frames.reverse(), { duration: ms, delay, easing, fill: "both" }));
+    const glide = "cubic-bezier(.3, 0, .1, 1)";
+    const dx = t.left + t.width / 2 - s.left - s.width / 2;
+    const dy = t.top + t.height / 2 - s.top - s.height / 2;
+    run(qv, [
+      { clipPath: `inset(${t.top - s.top}px ${s.right - t.right}px ${s.bottom - t.bottom}px ${t.left - s.left}px round 12px)` },
+      { clipPath: "inset(0px 0px 0px 0px round 0px)" }
+    ], opening ? 460 : 360, opening ? 0 : 100, glide);
+    run(cover.firstChild, [
+      { transform: `translate(${dx}px, ${dy}px) scale(1)` },
+      { transform: "translate(0px, 0px) scale(2)" }
+    ], opening ? 460 : 360, opening ? 0 : 100, glide);
+    run(cover, [{ opacity: 1 }, { opacity: 0 }], opening ? 220 : 180, opening ? 240 : 100);
+    run($(".q-frame, .q-image", qv), [
+      { opacity: 0, transform: "translateY(10px)" },
+      { opacity: 1, transform: "none" }
+    ], opening ? 240 : 120, opening ? 320 : 0);
+
+    // A cancelled animation rejects: whatever cancelled it has already taken over.
+    Promise.all(zoomAnims.map(a => a.finished)).then(() => { stopZoom(); done(); }, () => {});
+  }
+
   // ----------------------------------------------------------- actions
   function openQuestion(colIdx, rowIdx) {
+    stopZoom();   // the last question may still be closing
     const board = boardById(state.activeBoard);
     const column = board.columns[colIdx];
     const cell = column.cells[rowIdx];
@@ -482,6 +532,7 @@
     buildQuestion();
     renderBoard();
     renderQuestion();
+    zoomQuestion(tileAt(board.id, colIdx, rowIdx), true, () => {});
     if (cell.promptType === "audio") playClip();
   }
 
@@ -523,14 +574,15 @@
       if (state.answered[cur.board].size === ROWS * COLS) nudgeNextBoard(cur.board, 1800);
     }
     persist();
-    renderQuestion();
     renderBoard({ hold: lifting ? `${cur.board}:${id}` : null });
 
-    if (lifting) {
+    zoomQuestion(tileAt(cur.board, cur.colIdx, cur.rowIdx), false, () => {
+      renderQuestion();   // hides the question screen
+      if (!lifting) return;
       // Flush styles with the tile still in place, so the lift animates in view.
       void document.body.offsetHeight;
       renderBoard({ ringDelay: 420 });
-    }
+    });
   }
 
   function liftAll() {
@@ -699,7 +751,7 @@
 
   // ------------------------------------------------------------- mouse
   qv.addEventListener("click", e => {
-    if (state.help) return;
+    if (state.help || !state.current) return;   // no current question: the screen is closing
     if (e.target.closest(".q-close")) { closeQuestion(false); return; }
     if (e.target.closest(".play-btn")) { playClip(); return; }
     if (e.target.closest(".q-action")) advance();
