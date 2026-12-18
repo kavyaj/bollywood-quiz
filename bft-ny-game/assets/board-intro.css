@@ -39,6 +39,7 @@
 
 .bq-intro__card {
   position: relative; min-height: 0; overflow: auto;
+  user-select: text;   /* the board turns selection off; this text can be copied */
   padding: calc(var(--u) * 1.4) calc(var(--u) * 1.55) calc(var(--u) * 1.25);
   border-radius: calc(var(--u) * 1.25);
   background: var(--paper, #F6FBFD);

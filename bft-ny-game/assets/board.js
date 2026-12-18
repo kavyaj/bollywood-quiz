@@ -544,7 +544,7 @@
       state.view = "answer";
       renderQuestion();
     } else if (state.view === "answer") {
-      closeQuestion(true);
+      closeQuestion();
     }
   }
 
@@ -557,7 +557,9 @@
     }
   }
 
-  function closeQuestion(mark) {
+  // However it's closed, a tile whose answer is on screen counts as played.
+  function closeQuestion() {
+    const revealed = state.view === "answer";
     stopAudio();
     const pl = curPlugin();
     if (pl && pl.close) pl.close();
@@ -566,7 +568,7 @@
     const id = cellId(column, cell);
     state.view = "board";
     state.current = null;
-    const lifting = mark && !state.answered[cur.board].has(id);
+    const lifting = revealed && !state.answered[cur.board].has(id);
     if (lifting) {
       // Record and save straight away; only the animation waits.
       state.answered[cur.board].add(id);
@@ -740,7 +742,7 @@
       case "Backspace":
       case "Escape":
         e.preventDefault();
-        if (!e.repeat) closeQuestion(false);
+        if (!e.repeat) closeQuestion();
         return;
     }
     if (e.code === "KeyR" && !e.repeat) {
@@ -752,7 +754,7 @@
   // ------------------------------------------------------------- mouse
   qv.addEventListener("click", e => {
     if (state.help || !state.current) return;   // no current question: the screen is closing
-    if (e.target.closest(".q-close")) { closeQuestion(false); return; }
+    if (e.target.closest(".q-close")) { closeQuestion(); return; }
     if (e.target.closest(".play-btn")) { playClip(); return; }
     if (e.target.closest(".q-action")) advance();
   });
