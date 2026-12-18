@@ -6,7 +6,7 @@ const QUIZ = {
     subtitle: "Beauty World × Bukit Batok",
     intro: {
       sub: "Five categories, 10 to 50 points each. 10 points = 1 stub.",
-      rule: "Win a tile and you get one guess at the hidden drawing."
+      rule: "Win a tile and you get one guess at the hidden trail."
     }
   },
   boards: [
@@ -14,7 +14,7 @@ const QUIZ = {
       id: 1,
       title: "Round One",
       hiddenImage: "assets/hidden/round-1.jpg",
-      hiddenImageAnswer: "Sonic the Hedgehog, drawn by Saj",
+      hiddenImageAnswer: "Henderson Waves, Southern Ridges",
       columns: [
         {
           id: "c1",
@@ -87,7 +87,7 @@ const QUIZ = {
       id: 2,
       title: "Round Two",
       hiddenImage: "assets/hidden/round-2.jpg",
-      hiddenImageAnswer: "Shin-chan, drawn by Kenny",
+      hiddenImageAnswer: "TreeTop Walk, MacRitchie Reservoir",
       columns: [
         {
           id: "c1",
@@ -161,7 +161,7 @@ const QUIZ = {
       id: 3,
       title: "Round Three",
       hiddenImage: "assets/hidden/round-3.jpg",
-      hiddenImageAnswer: "Pikachu (the buff one), drawn by Meldon",
+      hiddenImageAnswer: "Bukit Timah truss bridge, Rail Corridor",
       columns: [
         {
           id: "c1",
@@ -191,41 +191,42 @@ const QUIZ = {
         },
         {
           id: "c3",
-          title: "Body Clock",
-          instruction: "Whole room, eyes shut. Raise your hand when you think time is up. Last hand up before the buzzer wins.",
-          blurb: "Eyes shut. Raise your hand when you think time is up. Last hand up before the buzzer wins.",
+          title: "Price Check",
+          instruction: "Guess the Singapore price.",
+          blurb: "A piece of gym gear and three prices. Pick the real one.",
           cells: [
-            { points: 10, promptType: "timer", seconds: 15, hiddenClock: true, prompt: "15 seconds", answer: "Last hand up before the buzzer" },
-            { points: 20, promptType: "timer", seconds: 30, hiddenClock: true, prompt: "30 seconds", answer: "Last hand up before the buzzer" },
-            { points: 30, promptType: "timer", seconds: 45, hiddenClock: true, prompt: "45 seconds", answer: "Last hand up before the buzzer" },
-            { points: 40, promptType: "timer", seconds: 60, hiddenClock: true, prompt: "60 seconds", answer: "Last hand up before the buzzer" },
-            { points: 50, promptType: "timer", seconds: 75, hiddenClock: true, prompt: "75 seconds", answer: "Last hand up before the buzzer" }
+            { points: 10, promptType: "text", prompt: "adidas skipping rope", picture: "assets/price/skipping-rope.jpg", choices: ["S$12.90", "S$39.90", "S$69"], answer: "S$12.90", answerNote: "Usually S$15.90" },
+            { points: 20, promptType: "text", prompt: "One 32kg competition kettlebell", picture: "assets/price/kettlebell.jpg", choices: ["S$68", "S$168", "S$328"], answer: "S$168", answerNote: "Bullz, at a Singapore gym store. The 8kg one is S$70." },
+            { points: 30, promptType: "text", prompt: "OSIM uCozy V2 neck and shoulder massager", picture: "assets/price/osim-ucozy-v2.jpg", choices: ["S$99", "S$299", "S$599"], answer: "S$299", answerNote: "Usual price. OSIM members pay S$219." },
+            { points: 40, promptType: "text", prompt: "One 6kg wall ball", picture: "assets/price/wall-ball.jpg", choices: ["S$39", "S$99", "S$199"], answer: "S$99", answerNote: "REP Wall Ball 2.0. Usually S$119." },
+            { points: 50, promptType: "text", prompt: "Concept2 RowErg (the rower in class)", picture: "assets/price/rowerg.jpg", choices: ["S$890", "S$1,840", "S$3,500", "One kidney"], answer: "S$1,840", answerNote: "Usually S$2,050" }
           ]
         },
         {
           id: "c4",
-          title: "Beat the Clock",
-          instruction: "One person, 10 seconds. Name all 5 to win.",
-          blurb: "One person gets 10 seconds to name 5 things.",
+          title: "Year Of The",
+          instruction: "One actor, no words. Animal noises allowed. Stuck at 30 seconds? Host reads the hint year.",
+          blurb: "Act out a Chinese zodiac animal. Stuck? You get its year as a hint.",
           cells: [
-            { points: 10, promptType: "timer", seconds: 10, prompt: "Name 5 fruits", answer: "Any 5 fruits" },
-            { points: 20, promptType: "timer", seconds: 10, prompt: "Name 5 exercises that need no equipment", answer: "Any 5 the coaches accept", answerNote: "Squat, push-up, plank, burpee, lunge, sit-up…" },
-            { points: 30, promptType: "timer", seconds: 10, prompt: "Name 5 Downtown Line stations", answer: "Any 5 on the blue line", answerNote: "Bukit Panjang, Cashew, Hillview, Hume, Beauty World, King Albert Park…" },
-            { points: 40, promptType: "timer", seconds: 10, prompt: "Name 5 capital cities starting with B", answer: "Any 5 of these", answerNote: "Bangkok, Beijing, Berlin, Brussels, Budapest, Bucharest, Buenos Aires, Baghdad, Bogotá, Bern…" },
-            { points: 50, promptType: "timer", seconds: 10, prompt: "Name 5 countries ending in “land”", answer: "Any 5 of these", answerNote: "Thailand, Finland, Iceland, Ireland, Poland, Switzerland, New Zealand…" }
+            { points: 10, promptType: "timer", seconds: 60, prompt: "Actor: take card 10", answer: "Snake", answerNote: "Hint: 2001" },
+            { points: 20, promptType: "timer", seconds: 60, prompt: "Actor: take card 20", answer: "Rooster", answerNote: "Hint: 1993" },
+            { points: 30, promptType: "timer", seconds: 60, prompt: "Actor: take card 30", answer: "Monkey", answerNote: "Hint: 2016" },
+            { points: 40, promptType: "timer", seconds: 60, prompt: "Actor: take card 40", answer: "Ox", answerNote: "Hint: 1985. Accept cow or buffalo." },
+            { points: 50, promptType: "timer", seconds: 60, prompt: "Actor: take card 50", answer: "Goat", answerNote: "Hint: 2027, the year that starts this Lunar New Year. Accept sheep or ram." }
           ]
         },
         {
           id: "c5",
-          title: "This Room",
-          instruction: "Five people guess a number. Then count hands. Closest wins.",
-          blurb: "Five people guess how many hands will go up. Closest wins.",
+          title: "Next Station",
+          instruction: "Ding-dong. Name the MRT station.",
+          blurb: "One clue. Name the MRT station.",
+          openSound: "assets/audio/mrt-chime.mp3",
           cells: [
-            { points: 10, promptType: "text", prompt: "How many people here can whistle?", answer: "Count the hands!" },
-            { points: 20, promptType: "text", prompt: "How many people here have trained at both studios?", answer: "Count the hands!" },
-            { points: 30, promptType: "text", prompt: "How many people here were born in January?", answer: "Count the hands!" },
-            { points: 40, promptType: "text", prompt: "How many people here worked out on New Year's Day?", answer: "Count the hands!" },
-            { points: 50, promptType: "text", prompt: "How many people here have already broken a New Year's resolution?", answer: "Count the hands!" }
+            { points: 10, promptType: "text", prompt: "Circle Line. The most fitness-friendly name on the whole map.", answer: "Stadium" },
+            { points: 20, promptType: "text", prompt: "Circle Line. Home of the Ten Courts of Hell, built by the brothers behind Tiger Balm.", answer: "Haw Par Villa" },
+            { points: 30, promptType: "text", prompt: "Red line. Named after the Saturday prayer services at the famous church next door.", answer: "Novena" },
+            { points: 40, promptType: "text", prompt: "Italian for \"good view\". Where the green and orange lines meet.", answer: "Buona Vista" },
+            { points: 50, promptType: "text", prompt: "Malay for \"wet rice\". Legend says rice boats unloaded here and the soaked grain was laid out to dry.", answer: "Bras Basah" }
           ]
         }
       ]
