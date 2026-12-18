@@ -138,7 +138,7 @@
     </ol>
     <h2>Bonuses</h2>
     <ul>
-      <li><b>Hidden drawing:</b> whoever wins a tile gets one guess at it, worth 5 stubs.</li>
+      <li><b>Hidden trail:</b> whoever wins a tile gets one guess at it, worth 5 stubs.</li>
       <li><b>Which workout is it?</b> (Round 2) A bonus stub for naming the coach who drew it.</li>
     </ul>
   </div>
@@ -153,6 +153,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const isCharades = col => col.title === "Fit Charades";
+  const usesCard = col => isCharades(col) || col.title === "Year Of The";   // the answer stays hidden until the actor sees it
   const stubs = (col, c) => col.payout || `${c.points / 10} stub${c.points > 10 ? "s" : ""}`;
   const idOf = (b, col, c) => `r${b.id}-${col.id}-${c.points}`;
 
@@ -172,7 +173,7 @@
   function drawRound(b) {
     $("round").innerHTML = `
       <div class="top"><h1 tabindex="-1">${esc(b.title)}</h1><p>${doneIn(b)} of ${sizeOf(b)} done</p></div>
-      <p class="drawing">Hidden drawing <b>${esc(b.hiddenImageAnswer)}</b></p>
+      <p class="drawing">Hidden trail <b>${esc(b.hiddenImageAnswer)}</b></p>
       ${b.columns.map(col => `<section class="cat"><h2>${esc(col.title)}</h2><div class="row">${col.cells.map(c => {
         const id = idOf(b, col, c), d = done.has(id);
         return `<button class="num${d ? " done" : ""}" data-tile="${id}" aria-label="${esc(col.title)}, ${c.points} points${d ? ", done" : ""}">${d ? "✓ " : ""}${c.points}</button>`;
@@ -181,7 +182,7 @@
   }
 
   function askHTML(col, c) {
-    if (isCharades(col)) return "";
+    if (usesCard(col)) return "";
     if (c.promptType === "image") return `<p class="ask screen">The photo is on the TV</p>`;
     if (c.promptType === "audio") return `<p class="ask screen">The sound plays on the TV</p><p class="how">R on the keyboard replays it.</p>`;
     const clock = c.promptType === "timer" ? `<p class="how">Start the clock on the TV.</p>` : "";
@@ -190,9 +191,9 @@
 
   function drawTile(id) {
     const { b, col, c } = tiles[id];
-    const answer = isCharades(col)
+    const answer = usesCard(col)
       ? `<h2>Card ${c.points}</h2><button class="card-btn" data-card="${id}">Show the word to the actor</button>
-         <p class="note">Start the clock on the TV.</p>`
+         <p class="note">Start the clock on the TV.</p>${c.answerNote ? `<p class="note">${esc(c.answerNote)}</p>` : ""}`
       : `<h2>Answer</h2><p class="ans">${esc(c.answer)}</p>${c.answerNote ? `<p class="note">${esc(c.answerNote)}</p>` : ""}`;
     $("tile").innerHTML = `
       <div class="tile-top"><h1 tabindex="-1">${esc(col.title)} for ${c.points}</h1>
@@ -203,7 +204,7 @@
       <div class="answer">${answer}</div>
       <ul class="after">
         <li><small>${isCharades(col) ? "Actor gets" : col.payout ? "Everyone who's right gets" : "Winner gets"}</small><b>${esc(col.payout ? "1 stub" : stubs(col, c))}</b></li>
-        <li><small>${col.payout ? "Hidden drawing" : "Then one guess at the drawing (5 stubs)"}</small><b>${esc(b.hiddenImageAnswer)}</b></li>
+        <li><small>${col.payout ? "Hidden trail" : "Then one guess at the trail (5 stubs)"}</small><b>${esc(b.hiddenImageAnswer)}</b></li>
       </ul>`;
   }
 
@@ -249,8 +250,8 @@
     else if ("close" in d) closeTile();
     else if (d.toggle) { done.has(d.toggle) ? done.delete(d.toggle) : done.add(d.toggle); save(); closeTile(); }
     else if (d.card) {
-      const { c } = tiles[d.card];
-      $("card").innerHTML = `<p>Act it out, no talking.</p><p class="word">${esc(c.answer)}</p><button class="main-btn" data-hide>Hide the word</button>`;
+      const { col, c } = tiles[d.card];
+      $("card").innerHTML = `<p>${isCharades(col) ? "Act it out, no talking." : "Act it out. No words, animal noises allowed."}</p><p class="word">${esc(c.answer)}</p><button class="main-btn" data-hide>Hide the word</button>`;
       $("card").showModal();
     }
     else if ("hide" in d) $("card").close();
@@ -269,7 +270,7 @@
   document.addEventListener("click", stayAwake, { once: true });
   stayAwake();
 
-  $("paper").innerHTML = QUIZ.boards.map(b => `<section><h1>${esc(b.title)}</h1><p>Hidden drawing: <b>${esc(b.hiddenImageAnswer)}</b></p>${b.columns.map(col =>
+  $("paper").innerHTML = QUIZ.boards.map(b => `<section><h1>${esc(b.title)}</h1><p>Hidden trail: <b>${esc(b.hiddenImageAnswer)}</b></p>${b.columns.map(col =>
     `<table><caption>${esc(col.title)}: ${esc(col.instruction)}</caption>${col.cells.map(c => `<tr><td>${c.points} (${esc(stubs(col, c))})</td><td>${c.promptType === "image" || c.promptType === "audio" ? "" : esc(c.prompt) + "<br>"}<b>${esc(c.answer)}</b>${c.answerNote ? `<br>${esc(c.answerNote)}` : ""}</td></tr>`).join("")}</table>`).join("")}</section>`).join("");
 }
 </script>

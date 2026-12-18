@@ -534,6 +534,10 @@
     renderQuestion();
     zoomQuestion(tileAt(board.id, colIdx, rowIdx), true, () => {});
     if (cell.promptType === "audio") playClip();
+    else if (column.openSound) {
+      audio.src = audioSrc = column.openSound;   // shared player, so closing the question stops it
+      audio.play().catch(() => {});   // decoration only: a missing or blocked chime shouldn't show anything
+    }
   }
 
   function advance() {
