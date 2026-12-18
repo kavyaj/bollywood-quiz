@@ -6,7 +6,7 @@ const QUIZ = {
     subtitle: "Beauty World × Bukit Batok",
     intro: {
       sub: "Five categories, 10 to 50 points each. 10 points = 1 stub.",
-      rule: "Hands up to answer. First hand the host sees goes first. Wrong answers cost nothing. Win a tile and you get one guess at the hidden drawing."
+      rule: "Win a tile and you get one guess at the hidden drawing."
     }
   },
   boards: [
