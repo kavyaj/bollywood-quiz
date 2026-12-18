@@ -195,11 +195,11 @@ const QUIZ = {
           instruction: "Guess the Singapore price.",
           blurb: "A piece of gym gear and three prices. Pick the real one.",
           cells: [
-            { points: 10, promptType: "text", prompt: "adidas skipping rope", picture: "assets/price/skipping-rope.jpg", choices: ["S$12.90", "S$39.90", "S$69"], answer: "S$12.90", answerNote: "Usually S$15.90" },
-            { points: 20, promptType: "text", prompt: "One 32kg competition kettlebell", picture: "assets/price/kettlebell.jpg", choices: ["S$68", "S$168", "S$328"], answer: "S$168", answerNote: "Bullz, at a Singapore gym store. The 8kg one is S$70." },
-            { points: 30, promptType: "text", prompt: "OSIM uCozy V2 neck and shoulder massager", picture: "assets/price/osim-ucozy-v2.jpg", choices: ["S$99", "S$299", "S$599"], answer: "S$299", answerNote: "Usual price. OSIM members pay S$219." },
-            { points: 40, promptType: "text", prompt: "One 6kg wall ball", picture: "assets/price/wall-ball.jpg", choices: ["S$39", "S$99", "S$199"], answer: "S$99", answerNote: "REP Wall Ball 2.0. Usually S$119." },
-            { points: 50, promptType: "text", prompt: "Concept2 RowErg (the rower in class)", picture: "assets/price/rowerg.jpg", choices: ["S$890", "S$1,840", "S$3,500", "One kidney"], answer: "S$1,840", answerNote: "Usually S$2,050" }
+            { points: 10, promptType: "text", prompt: "adidas skipping rope", picture: "assets/price/skipping-rope.jpg", choices: ["S$12.90", "S$39.90", "S$69"], answer: "S$12.90" },
+            { points: 20, promptType: "text", prompt: "One 32kg competition kettlebell", picture: "assets/price/kettlebell.jpg", choices: ["S$68", "S$168", "S$328"], answer: "S$168" },
+            { points: 30, promptType: "text", prompt: "OSIM uCozy V2 neck and shoulder massager", picture: "assets/price/osim-ucozy-v2.jpg", choices: ["S$99", "S$299", "S$599"], answer: "S$299" },
+            { points: 40, promptType: "text", prompt: "One 6kg wall ball", picture: "assets/price/wall-ball.jpg", choices: ["S$39", "S$99", "S$199"], answer: "S$99" },
+            { points: 50, promptType: "text", prompt: "Concept2 RowErg (the rower in class)", picture: "assets/price/rowerg.jpg", choices: ["S$890", "S$1,840", "S$3,500", "One kidney"], answer: "S$1,840" }
           ]
         },
         {
@@ -225,7 +225,7 @@ const QUIZ = {
             { points: 10, promptType: "text", prompt: "Circle Line. The most fitness-friendly name on the whole map.", answer: "Stadium" },
             { points: 20, promptType: "text", prompt: "Circle Line. Home of the Ten Courts of Hell, built by the brothers behind Tiger Balm.", answer: "Haw Par Villa" },
             { points: 30, promptType: "text", prompt: "Red line. Named after the Saturday prayer services at the famous church next door.", answer: "Novena" },
-            { points: 40, promptType: "text", prompt: "Italian for \"good view\". Where the green and orange lines meet.", answer: "Buona Vista" },
+            { points: 40, promptType: "text", prompt: "Italian for \"good view\". Where the green and Circle lines meet.", answer: "Buona Vista" },
             { points: 50, promptType: "text", prompt: "Malay for \"wet rice\". Legend says rice boats unloaded here and the soaked grain was laid out to dry.", answer: "Bras Basah" }
           ]
         }
