@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/assets/board-intro.css">
 <link rel="stylesheet" href="/assets/board/board.css">
 <link rel="stylesheet" href="/assets/board/charades.css">
+<link rel="stylesheet" href="/assets/board/teams.css">
 </head>
 <body>
 
@@ -80,10 +81,10 @@ const QUIZ = {
     "title": "Housefull",
     "intro": {
       "sub": "Five groups of film and song titles, 10 to 50 points each. The category tells you what to look for in the title.",
-      "rule": "Every square: act it out. No talking, no lip-syncing. Hold Space to peek at the title, Enter to start the 60-second clock."
+      "rule": "Every square: act it out. No talking, no lip-syncing. The faster your team guesses, the more it scores. A miss costs half the square."
     },
     "subtitle": "Dumb Charades",
-    "format": "Two teams. One actor at a time. Scoring handled on paper, outside the app.",
+    "format": "Two to four teams. One actor at a time. Scores are kept on the board.",
     "seconds": 60
   },
   "boards": [
@@ -689,31 +690,40 @@ window.BOARD_CONFIG = {
   downloadPrefix: "housefull-session",
   answerLabel: "The title",
   answersLink: { href: "answers/", label: "Title list" },
+  teams: true,
+  host: { url: "https://bollyquiz.com/quiz-2/answers/", label: "bollyquiz.com/quiz-2/answers", qr: "host-qr.svg" },
   tipRef: "bollyquiz-housefull",
-  resetNote: "clears the game",
+  tipPopup: { delayMs: 9000 },   // leaves time to read the standings first
+  resetNote: "sets every score to zero (team names stay)",
   help: {
     sections: [
-      { title: "Peek", keys: [
-        ["Hold <kbd>Space</kbd>", "Actor peeks at the title. Let go and it hides"],
+      { title: "Before the clock", keys: [
         ["<kbd>Enter</kbd> / <kbd>→</kbd>", "Start the 60-second clock"],
-        ["<kbd>Backspace</kbd> / <kbd>Esc</kbd>", "Back to board, <b>not</b> marked"]
+        ["<kbd>Backspace</kbd> / <kbd>Esc</kbd>", "Back to board, <b>not</b> played"]
       ] },
       { title: "Acting", keys: [
-        ["<kbd>Space</kbd> / <kbd>Enter</kbd>", "Stop the clock and show the title"],
+        ["<kbd>Enter</kbd> / <kbd>Space</kbd>", "Got it: stop the clock and score"],
+        ["<kbd>X</kbd>", "Missed: end the turn early"],
         ["<kbd>P</kbd>", "Pause or resume the clock"],
-        ["<kbd>R</kbd>", "Restart the clock"],
-        ["<kbd>←</kbd>", "Back to the peek screen"],
-        ["Then <kbd>Space</kbd>", "Back to board and lift the tile"]
+        ["<kbd>R</kbd>", "Restart the clock"]
+      ] },
+      { title: "Steal and result", keys: [
+        ["<kbd>1</kbd> to <kbd>4</kbd>", "The team that stole it"],
+        ["<kbd>0</kbd>", "Nobody got it"],
+        ["<kbd>←</kbd>", "Go back a step"],
+        ["<kbd>U</kbd>", "Undo the turn"]
       ] }
     ],
     notes: [
-      "<b>How a turn goes:</b> a team picks a square. Everyone except the actor shuts their eyes while the actor holds to peek. Start the clock, and the actor's team gets 60 seconds to guess. If they miss, the other team gets one guess for half the points. Keep score on paper. Mouse works too: click a square, press and hold <b>Hold to peek</b>, and use the button at the bottom right to move on. Progress autosaves in this browser after every change, so closing or refreshing the page picks up where you left off.",
-      "A room full of peekers? Open the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">title list</a> on a phone at <b>bollyquiz.com/quiz-2/answers</b> and show the actor their title there."
+      "<b>How a turn goes:</b> the team picks a square and its actor goes to the host, who shows them the title on a phone from the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">title list</a> at <b>bollyquiz.com/quiz-2/answers</b>. Start the clock, and the team has 60 seconds to guess. No phone? Use the small peek link on that screen: hold <kbd>Space</kbd> to see the title while everyone else shuts their eyes.",
+      "<b>Points:</b> a guess earns one and a half times the square at the start, dropping every second to half of it at the end. A miss loses half the square, and the other teams get one guess between them to steal that half.",
+      "Teams, scores and lifted tiles save in this browser after every turn, so closing or refreshing the page picks up where you left off."
     ]
   }
 };
 </script>
 <script src="/assets/board-intro.js"></script>
+<script src="/assets/board/teams.js"></script>
 <script src="/assets/board/charades.js"></script>
 
 <script src="/assets/board/board-ui.js"></script>

@@ -65,6 +65,7 @@
     <div class="board-status">
       <span class="key-hint"><kbd>H</kbd> keys</span>
       ${hasIntro ? '<button type="button" class="key-hint cats-link" data-board-intro-open>Categories</button>' : ""}
+      ${cfg.teams ? '<button type="button" class="key-hint cats-link" data-teams-open>Teams</button>' : ""}
       ${answers}
       <span class="readout display" id="readout">0 / 25 lifted</span>
     </div>
@@ -75,7 +76,9 @@
 
   function help(cfg) {
     const h = cfg.help || {};
-    const sections = [["Board", BOARD_KEYS.filter(r => window.BoardIntro || r[0] !== "<kbd>C</kbd>")]]
+    const boardKeys = BOARD_KEYS.filter(r => window.BoardIntro || r[0] !== "<kbd>C</kbd>");
+    if (cfg.teams) boardKeys.splice(-1, 0, ["<kbd>T</kbd>", "Teams: names, scores and whose turn"]);
+    const sections = [["Board", boardKeys]]
       .concat((h.sections || []).map(s => [s.title, s.keys]));
     return `<h2 class="display">Host keys</h2>
     <div class="help-grid">
