@@ -66,6 +66,7 @@
       <span class="key-hint"><kbd>H</kbd> keys</span>
       ${hasIntro ? '<button type="button" class="key-hint cats-link" data-board-intro-open>Categories</button>' : ""}
       ${cfg.teams ? '<button type="button" class="key-hint cats-link" data-teams-open>Teams</button>' : ""}
+      ${cfg.host ? '<button type="button" class="key-hint cats-link" data-host-open>Host\'s phone</button>' : ""}
       ${answers}
       <span class="readout display" id="readout">0 / 25 lifted</span>
     </div>

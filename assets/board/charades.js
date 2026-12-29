@@ -1,8 +1,8 @@
 /* Charades plug-in for the quiz board engine (/assets/board/board.js). Styles: /assets/board/charades.css.
    Handles squares whose "promptType" is "charade". The TV never shows the title before the turn is over:
-     1. "Actor, go to the host": the host shows the actor the title on their phone (BOARD_CONFIG.host is the page and its QR code).
-        No phone? A small link swaps this for the hold-to-peek card, which is also what a quiz without a host page gets.
-     2. A countdown runs while the team guesses.
+     1. A countdown circle waits at 60 while the host shows the actor the title on their phone (see host-phone.js).
+        No phone? Then the square opens on the hold-to-peek card instead, as it does in a quiz without a host page.
+     2. The circle empties while the team guesses.
      3. With teams on (/assets/board/teams.js): Got it scores by the clock, a miss or time-up costs half the square and opens
         a steal, and a result screen shows the title and the points. Without teams, the title is simply shown.
 
@@ -19,10 +19,11 @@
    HOW A PLUG-IN WORKS: it registers an object with window.BOARD_PLUGINS. The engine calls these hooks for squares of the
    plug-in's promptType. All hooks are optional except promptType.
      init(ctx)        once, at start-up. ctx = { $, esc, track, state, qv, quiz, currentCell, fitQuestion, renderQuestion,
-                        config, teams, reveal, toBoard, undoResult }. teams is null unless the quiz uses them
+                        config, teams, host, reveal, toBoard, undoResult }. teams and host are null unless the quiz uses them
      body(cell, p)    HTML for the question body. p is the prompt (after any shuffle).
      actionLabel(cell) text on the bottom-right button while the square is open (not used on the answer screen)
      open(cell)       a square of this type was just opened
+     built()          its HTML is on the page, before it is first shown
      advance(cell)    Space/Enter/→ on the question screen. Return true if you used the key up; false to let the engine reveal the answer
      back()           ← on the question screen. Return true if you went back a step
      turn()           with teams on, as the answer shows: the turn's points, { team, deltas: [[teamId, points], ...] }, or null
@@ -33,10 +34,10 @@
 (function () {
   "use strict";
 
-  let $, esc, track, state, qv, quiz, currentCell, fitQuestion, renderQuestion, config, teams, reveal, toBoard, undoResult;
+  let $, esc, track, state, qv, quiz, currentCell, fitQuestion, renderQuestion, teams, host, reveal, toBoard, undoResult;
 
   // The phases of a charade square:
-  //   host:   the actor gets the title from the host's phone
+  //   ready:  the full circle, waiting while the actor gets the title from the host's phone
   //   peek:   the title is hidden; it shows only while Space (or the button) is held
   //   act:    the title is hidden for good and a countdown runs
   //   steal:  (teams) the acting team missed; the host picks who stole it, if anyone
@@ -77,6 +78,7 @@
     if (!el || !ch) return;
     el.dataset.phase = ch.phase;
     qv.classList.toggle("ch-scored", scoring() && ["act", "steal", "result"].includes(ch.phase));
+    qv.classList.toggle("ch-ready", ch.phase === "ready");
     if (ch.phase === "steal") {
       $(".ch-steal-time", el).textContent = ch.steal > 0 ? ch.steal : "Time's up!";
       el.classList.toggle("steal-over", ch.steal === 0);
@@ -86,9 +88,11 @@
     el.classList.toggle("over", ch.left === 0);
     el.classList.toggle("paused", !!ch.paused);
     $(".ch-time", el).textContent = ch.left;
-    $(".ch-bar i", el).style.setProperty("--p", ch.left / SECONDS);
+    // The circle glides: while the clock runs it is always heading for where the next second ends.
+    $(".ch-pie", el).style.setProperty("--p", Math.max(0, ch.timer ? ch.left - 1 : ch.left) / SECONDS);
     $(".ch-msg", el).textContent = ch.left === 0 && !scoring() ? "Time's up! Other team: one guess for half the points."
-      : ch.paused ? "Paused. Press P to carry on." : "";
+      : ch.paused ? "Paused. Press P to carry on."
+      : ch.phase === "ready" ? "Actor, get your title from the host" : "";
     const pause = $('[data-ch="pause"]', el);
     if (pause) pause.firstChild.textContent = ch.paused ? "Resume " : "Pause ";
   }
@@ -110,14 +114,14 @@
     }, 1000);
   }
 
-  function chStart() {           // peek -> act, or restart the clock
+  function chStart() {           // ready or peek -> act, or restart the clock
     const el = chEl();
     if (el) el.classList.remove("peeking");
     ch.phase = "act";
     ch.left = SECONDS;
     ch.startedAt = Date.now();
-    chPaint();
     chRun();
+    chPaint();
     fitQuestion();
   }
 
@@ -204,7 +208,7 @@
     openEvent: "charade-open",
 
     init(ctx) {
-      ({ $, esc, track, state, qv, quiz, currentCell, fitQuestion, renderQuestion, config, teams, reveal, toBoard, undoResult } = ctx);
+      ({ $, esc, track, state, qv, quiz, currentCell, fitQuestion, renderQuestion, teams, host, reveal, toBoard, undoResult } = ctx);
       SECONDS = (quiz.meta && quiz.meta.seconds) || 60;
 
       document.addEventListener("keyup", e => { if (e.key === " ") chPeek(false); });
@@ -220,7 +224,8 @@
         if (!b || !ch) return;
         b.blur();                                   // so Space/Enter afterwards don't press it again
         const act = b.dataset.ch;
-        if (act === "peek" || act === "host") { ch.phase = ch.first = act; chPaint(); fitQuestion(); }
+        if (act === "start") { chStart(); renderQuestion(); }
+        else if (act === "ready") { host.setPeek(false); ch.phase = ch.first = "ready"; chPaint(); fitQuestion(); }
         else if (act === "got") chGotIt();
         else if (act === "miss") chMiss();
         else if (act === "pause") chPause();
@@ -233,29 +238,22 @@
     },
 
     body(cell, p) {
-      const host = config.host, c = currentCell().column;
-      const link = (to, label) => `<button type="button" class="ch-link" data-ch="${to}">${label}</button>`;
       return `<div class="ch" data-phase="${ch.phase}">
-          ${host ? `<div class="ch-host">
-            <div class="ch-go">
-              <div class="ch-go-title display">Actor, go to the host</div>
-              <div class="ch-go-find">Host: open the title list and show them<br><b>Board ${state.current.board} · ${esc(c.title)} · ${cell.points}</b></div>
-              ${link("peek", "No phone? Peek on this screen")}
-            </div>
-            <figure class="ch-qr"><img src="${esc(host.qr)}" alt="QR code for ${esc(host.label)}"><figcaption>Host's phone only<small>${esc(host.label)}</small></figcaption></figure>
-          </div>` : ""}
           <div class="ch-peek">
             <div class="ch-eyes display">Everyone except the actor: eyes closed!</div>
             <div class="ch-card"><div class="ch-title display">${esc(p)}</div><div class="ch-cover display" aria-hidden="true">???</div></div>
             <div class="ch-hold display" role="button">Hold to peek</div>
             <div class="ch-hint">Actor: hold <kbd>Space</kbd>, or press and hold the button. Let go and it hides.</div>
-            ${host ? link("host", "Use the host's phone instead") : ""}
+            ${host ? '<button type="button" class="ch-link" data-ch="ready">Use the host\'s phone instead</button>' : ""}
           </div>
           <div class="ch-clock">
-            <div class="ch-time display outlined">${SECONDS}</div>
-            <div class="ch-bar"><i></i></div>
+            <div class="ch-dial">
+              <svg class="ch-pie" viewBox="0 0 100 100" aria-hidden="true"><circle class="ch-face" cx="50" cy="50" r="47"/><circle class="ch-left" cx="50" cy="50" r="23.5" pathLength="1"/><circle class="ch-rim" cx="50" cy="50" r="48"/></svg>
+              <div class="ch-time display outlined">${SECONDS}</div>
+            </div>
             <div class="ch-msg display"></div>
-            ${scoring() ? `<div class="ch-btns">${button("got", "Got it!", "Enter")}${button("miss", "Missed", "X", true)}${button("pause", "Pause", "P", true)}</div>` : ""}
+            <div class="ch-btns ch-when-ready">${button("start", "Start the clock", "Enter")}</div>
+            ${scoring() ? `<div class="ch-btns ch-when-act">${button("got", "Got it!", "Enter")}${button("miss", "Missed", "X", true)}${button("pause", "Pause", "P", true)}</div>` : ""}
           </div>
           <div class="ch-steal"></div>
           <div class="ch-result"></div>
@@ -267,12 +265,14 @@
     },
 
     open() {
-      const first = config.host ? "host" : "peek";
+      const first = host && !host.peek() ? "ready" : "peek";
       ch = { phase: first, first, left: SECONDS, steal: 0, timer: null, paused: false, startedAt: 0, turn: null, from: null };
     },
 
+    built() { chPaint(); },
+
     advance() {
-      if (ch.phase === "host" || ch.phase === "peek") { chStart(); renderQuestion(); return true; }
+      if (ch.phase === "ready" || ch.phase === "peek") { chStart(); renderQuestion(); return true; }
       if (scoring()) {
         if (ch.phase === "act") chGotIt();
         return true;                                // on the steal screen the host has to pick a team, or nobody

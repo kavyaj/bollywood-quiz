@@ -8,6 +8,7 @@
      tip-popup.js         the tip jar pop-up (with QR) shown after each finished board, for every quiz automatically
      board.js             this file: the game itself
      teams.js/.css        optional teams, turns and scores, switched on with teams: true in BOARD_CONFIG
+     host-phone.js        optional QR pop-up for the host's phone, switched on with host in BOARD_CONFIG
      charades.js/.css     optional plug-in for charade squares (any other special square type is a plug-in too)
      ../board-intro.js    the first-open category pop-up
 
@@ -20,14 +21,14 @@
         appId, storageKey         required
         downloadPrefix, answerLabel   optional (defaults "quiz-session" and "Answer")
         teams (optional)          true adds teams, turns and scores: load teams.css and teams.js too
-        host (optional)           for charades: { url, label, qr }, the page the host opens on a phone to show the actor the title
+        host (optional)           for charades: { href, label, qr }, the page the host opens on a phone to show the actor the title: load host-phone.js too
         answersLink, tipRef, resetNote, help   the quiz's own wording on the screens; see /assets/board/board-ui.js
         tipRef (optional; defaults to appId), tipPopup (false turns the tip pop-up off, or an object to reword it): see /assets/board/tip-popup.js
    4. The help screen shell (#help) holds #help-content, a folded list of the other quizzes and the two copyright lines:
       leave them. Add the quiz to tools/site-pages.json and sitemap.xml, then run
       python tools/site.py sync   and   python tools/site.py check
    5. If the quiz uses charade squares, keep the charades.css link and charades.js script; if not, delete them.
-   The scripts must load in this order, at the end of the body: board-intro.js, [teams.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
+   The scripts must load in this order, at the end of the body: board-intro.js, [teams.js], [host-phone.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
    Square types built in: emoji, text, longText, list, clueChain, audio, image. */
 (() => {
   "use strict";
@@ -41,6 +42,9 @@
   // Teams and scores (/assets/board/teams.js): only for a quiz that sets teams: true.
   const Teams = CFG.teams ? window.BoardTeams : null;
   if (CFG.teams && !Teams) throw new Error("board.js: teams is on, so load /assets/board/teams.js before it.");
+  // The host's phone page and its QR code (/assets/board/host-phone.js): only for a quiz that sets host.
+  const Host = CFG.host ? window.BoardHost : null;
+  if (CFG.host && !Host) throw new Error("board.js: host is set, so load /assets/board/host-phone.js before it.");
   // Plug-ins for special square types, registered by their own scripts (see charades.js).
   const plugins = {};
   (window.BOARD_PLUGINS || []).forEach(p => { plugins[p.promptType] = p; });
@@ -238,6 +242,7 @@
   function startNewGame() {
     clearNudge();
     if (window.BoardIntro) BoardIntro.reset();
+    if (Host) Host.reset();
     Tip.reset();
     state.activeBoard = 1;
     state.answered = { 1: new Set(), 2: new Set(), 3: new Set() };
@@ -369,6 +374,7 @@
     });
     $("#readout").textContent = `${state.answered[state.activeBoard].size} / ${ROWS * COLS} lifted`;
     $("#end-tip").hidden = liftedTotal() < QUIZ.boards.length * ROWS * COLS;
+    if (Host) Host.boardShown();                       // before the categories, which wait while it is open
     if (window.BoardIntro) BoardIntro.boardShown();
   }
 
@@ -596,6 +602,7 @@
     state.view = "question";
     if (pl && pl.open) pl.open(cell);
     buildQuestion();
+    if (pl && pl.built) pl.built();
     renderBoard();
     renderQuestion();
     if (cell.promptType === "audio") playClip();
@@ -908,12 +915,21 @@
     if (!document.title) document.title = `${QUIZ.meta.title || "Quiz"} · ${QUIZ.meta.subtitle || ""}`;
   }
   Object.values(plugins).forEach(p => { if (p.init) p.init({ $, esc, track, state, qv, quiz: QUIZ, currentCell, fitQuestion, renderQuestion,
-    config: CFG, teams: Teams, reveal, toBoard: () => closeQuestion(true), undoResult }); });
+    config: CFG, teams: Teams, host: Host, reveal, toBoard: () => closeQuestion(true), undoResult }); });
 
   if (Teams) Teams.init({
     track,
     hasProgress: () => liftedTotal() > 0,
     onChange: () => { persist(); renderBoard(); }
+  });
+
+  const boardFree = () => state.view === "board" && !state.help && !confirmOpen && !(Teams && Teams.isOpen());
+  if (Host) Host.init({
+    config: CFG, track,
+    storageKey: STORAGE_KEY + ":host",
+    isBoardView: boardFree,
+    hasProgress: () => liftedTotal() > 0,
+    onChange: () => renderBoard()
   });
 
   const restored = loadStoredSession();
@@ -927,7 +943,7 @@
     quiz: QUIZ,
     storageKey: STORAGE_KEY + ":intro-seen",
     getBoardId: () => state.activeBoard,
-    isBoardView: () => state.view === "board" && !state.help && !confirmOpen && !(Teams && Teams.isOpen()),
+    isBoardView: () => boardFree() && !(Host && Host.isOpen()),
     hasProgress: id => state.answered[id].size > 0,
   });
 
@@ -935,7 +951,7 @@
     boardName: id => NAMES[id] || "Board " + id,
     boardDone: id => state.answered[id].size === ROWS * COLS,
     allDone: () => liftedTotal() === QUIZ.boards.length * ROWS * COLS,
-    idle: () => state.view === "board" && !state.help && !confirmOpen && !(Teams && Teams.isOpen()) && !document.querySelector(".bq-intro:not(.bq-tip):not([hidden])"),
+    idle: () => boardFree() && !document.querySelector(".bq-intro:not(.bq-tip):not([hidden])"),
     track
   });
 
