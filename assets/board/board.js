@@ -8,6 +8,8 @@
      tip-popup.js         the tip jar pop-up (with QR) shown after each finished board, for every quiz automatically
      board.js             this file: the game itself
      teams.js/.css        optional teams, turns and scores, switched on with teams: true in BOARD_CONFIG
+     buzzer.js/.css       optional buzz-in scoring on top of teams, switched on with buzzer: true in BOARD_CONFIG
+     rules.js             optional Rules pop-up, switched on with rules in BOARD_CONFIG
      host-phone.js        optional QR pop-up for the host's phone, switched on with host in BOARD_CONFIG
      charades.js/.css     optional plug-in for charade squares (any other special square type is a plug-in too)
      ../board-intro.js    the first-open category pop-up
@@ -21,6 +23,9 @@
         appId, storageKey         required
         downloadPrefix, answerLabel   optional (defaults "quiz-session" and "Answer")
         teams (optional)          true adds teams, turns and scores: load teams.css and teams.js too
+        buzzer (optional)         true lets any team answer, with the host marking right or wrong: load buzzer.css and buzzer.js too
+        rules (optional)          the Rules pop-up: load rules.js too
+        nextQuiz (optional)       { href, label }: the quiz to offer when every board is finished
         host (optional)           for charades: { href, label, qr }, the page the host opens on a phone to show the actor the title: load host-phone.js too
         answersLink, tipRef, resetNote, help   the quiz's own wording on the screens; see /assets/board/board-ui.js
         tipRef (optional; defaults to appId), tipPopup (false turns the tip pop-up off, or an object to reword it): see /assets/board/tip-popup.js
@@ -28,7 +33,7 @@
       leave them. Add the quiz to tools/site-pages.json and sitemap.xml, then run
       python tools/site.py sync   and   python tools/site.py check
    5. If the quiz uses charade squares, keep the charades.css link and charades.js script; if not, delete them.
-   The scripts must load in this order, at the end of the body: board-intro.js, [teams.js], [host-phone.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
+   The scripts must load in this order, at the end of the body: board-intro.js, [rules.js], [teams.js], [buzzer.js], [host-phone.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
    Square types built in: emoji, text, longText, list, clueChain, audio, image. */
 (() => {
   "use strict";
@@ -42,6 +47,10 @@
   // Teams and scores (/assets/board/teams.js): only for a quiz that sets teams: true.
   const Teams = CFG.teams ? window.BoardTeams : null;
   if (CFG.teams && !Teams) throw new Error("board.js: teams is on, so load /assets/board/teams.js before it.");
+  // Buzz-in scoring (/assets/board/buzzer.js): only for a quiz that sets buzzer: true.
+  const Buzz = CFG.buzzer ? window.BoardBuzzer : null;
+  if (CFG.buzzer && !(Buzz && Teams)) throw new Error("board.js: buzzer is on, so set teams: true and load /assets/board/teams.js and buzzer.js before it.");
+  const buzzing = () => !!Buzz && Teams.on();
   // The host's phone page and its QR code (/assets/board/host-phone.js): only for a quiz that sets host.
   const Host = CFG.host ? window.BoardHost : null;
   if (CFG.host && !Host) throw new Error("board.js: host is set, so load /assets/board/host-phone.js before it.");
@@ -243,6 +252,7 @@
     clearNudge();
     if (window.BoardIntro) BoardIntro.reset();
     if (Host) Host.reset();
+    if (Buzz) Buzz.reset();
     Tip.reset();
     state.activeBoard = 1;
     state.answered = { 1: new Set(), 2: new Set(), 3: new Set() };
@@ -357,12 +367,14 @@
       ring.style.transitionDelay = onHole && opts.ringDelay ? opts.ringDelay + "ms" : "0ms";
       ring.classList.toggle("show", onHole);
       if (Teams) {
+        const guessing = Buzz && board.id === state.activeBoard && Buzz.offer();     // the photo guess comes before the standings cover it
         const next = nextUnfinished(board.id);
-        Teams.standings($(".grid-wrap", root), answered.size === ROWS * COLS && !opts.hold,
+        Teams.standings($(".grid-wrap", root), answered.size === ROWS * COLS && !opts.hold && !guessing,
           next == null ? null : { id: next, label: NAMES[next] || "Board " + next });
       }
     });
     if (Teams) Teams.render(liftedTotal() === QUIZ.boards.length * ROWS * COLS);
+    if (Buzz) Buzz.strip();
 
     document.querySelectorAll(".board-tab").forEach(t => {
       const id = +t.dataset.board, size = state.answered[id] ? state.answered[id].size : 0;
@@ -483,7 +495,7 @@
           <div class="q-cat display">${esc(column.title)}</div>
           <div class="q-pts display outlined">${cell.points}</div>
           ${steps}
-          ${Teams && Teams.on() ? `<div class="q-team display">${Teams.chip(Teams.current())}</div>` : ""}
+          ${Teams && Teams.on() && !Buzz ? `<div class="q-team display">${Teams.chip(Teams.current())}</div>` : ""}
           <div class="q-close" title="Back to board (Backspace)">✕</div>
         </header>
         ${column.instruction ? `<div class="q-instruction">${esc(column.instruction)}</div>` : ""}
@@ -501,6 +513,7 @@
     qv.hidden = false;
     const { cell } = currentCell();
     qv.classList.toggle("show-answer", state.view === "answer");
+    if (buzzing()) Buzz.paint($(".q-actions", qv));
     const action = $(".q-action", qv);
     if (action) action.textContent = actionLabel(cell);
 
@@ -600,7 +613,9 @@
     track((pl && pl.openEvent) || "square-open", { board: board.id, category: column.title, points: cell.points });
     state.clueStep = 0;
     state.view = "question";
+    $("#toast").classList.remove("show");          // it would sit on the square's buttons
     if (pl && pl.open) pl.open(cell);
+    if (Buzz) Buzz.open();
     buildQuestion();
     if (pl && pl.built) pl.built();
     renderBoard();
@@ -627,7 +642,7 @@
   // Show the answer. If the square scored (a plug-in's turn() hook), the points and the lifted tile are saved now,
   // so closing the page on the result screen can't lose them. The tile itself lifts when the board comes back.
   function reveal() {
-    const pl = curPlugin(), turn = Teams && Teams.on() && pl && pl.turn ? pl.turn() : null;
+    const pl = curPlugin(), turn = buzzing() ? Buzz.turn() : Teams && Teams.on() && pl && pl.turn ? pl.turn() : null;
     state.view = "answer";
     if (turn) {
       const cur = state.current, { column, cell } = currentCell(), id = cellId(column, cell);
@@ -640,6 +655,14 @@
       persist();
     }
     renderQuestion();
+  }
+
+  // Points given away from an open square (a photo guess).
+  function addTurn(boardId, turn) {
+    state.history.push({ board: boardId, ids: [], turn });
+    Teams.record(turn);
+    persist();
+    renderBoard();
   }
 
   // Take back the turn on the result screen: points, tile and whose go it is.
@@ -659,6 +682,9 @@
       unscore();
       state.view = "question";
       if (curPlugin() && curPlugin().unreveal) curPlugin().unreveal();
+      if (buzzing()) Buzz.unreveal();
+      renderQuestion();
+    } else if (state.view === "question" && buzzing() && Buzz.back()) {
       renderQuestion();
     } else if (state.view === "question" && curPlugin() && curPlugin().back && curPlugin().back()) {
       renderQuestion();
@@ -862,6 +888,7 @@
     }
     const pl = state.view === "question" ? curPlugin() : undefined;
     if (pl && pl.key && pl.key(e)) return;
+    if (state.view === "question" && buzzing() && Buzz.key(e)) return;
     switch (key) {
       case " ":
       case "Enter":
@@ -893,8 +920,7 @@
     if (e.target.closest(".q-action")) advance();
   });
   // Keep focus off the end-of-quiz link too, so Space/Enter keep driving the board.
-  const tipLink = $("#end-tip a");
-  if (tipLink) tipLink.addEventListener("mousedown", e => e.preventDefault());
+  $("#end-tip").addEventListener("mousedown", e => e.preventDefault());
   if (Teams) {
     $("#boards").addEventListener("click", e => { const b = e.target.closest("[data-next-board]"); if (b) { b.blur(); switchBoard(+b.dataset.nextBoard); } });
     const link = $("[data-teams-open]");
@@ -936,10 +962,14 @@
     config: CFG, teams: Teams, host: Host, reveal, toBoard: () => closeQuestion(true), undoResult }); });
 
   if (Teams) Teams.init({
-    track,
+    track, picks: !!Buzz, nextQuiz: CFG.nextQuiz,
     hasProgress: () => liftedTotal() > 0,
     onChange: () => { persist(); renderBoard(); }
   });
+
+  if (Buzz) Buzz.init({ quiz: QUIZ, state, qv, esc, toast, teams: Teams, currentCell, reveal, advance, renderQuestion, renderBoard, undoResult, addTurn,
+    toBoard: () => closeQuestion(true),
+    moreClues: () => { const { cell } = currentCell(); return cell.promptType === "clueChain" && state.clueStep < cell.prompt.length - 1; } });
 
   const boardFree = () => state.view === "board" && !state.help && !confirmOpen && !(Teams && Teams.isOpen());
   if (Host) Host.init({
@@ -969,7 +999,7 @@
     boardName: id => NAMES[id] || "Board " + id,
     boardDone: id => state.answered[id].size === ROWS * COLS,
     allDone: () => liftedTotal() === QUIZ.boards.length * ROWS * COLS,
-    idle: () => boardFree() && !document.querySelector(".bq-intro:not(.bq-tip):not([hidden])"),
+    idle: () => boardFree() && !(Buzz && Buzz.offer()) && !document.querySelector(".bq-intro:not(.bq-tip):not([hidden])"),
     track
   });
 

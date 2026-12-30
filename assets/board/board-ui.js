@@ -54,14 +54,14 @@
       : "";
     return `<header class="board-header">
     <div class="board-left">
-      <a class="home-link" href="/" aria-label="BollyQuiz home" title="BollyQuiz home" data-umami-event="home-click" data-umami-event-location="board">${HOME_ICON}</a>
+      <a class="home-link" href="/quizzes/" title="All the quizzes" data-umami-event="home-click" data-umami-event-location="board">${HOME_ICON}<span class="display">All quizzes</span></a>
       <nav class="board-switch display" role="tablist" aria-label="Boards">
         ${tabs}
       </nav>
     </div>
     <div class="title-block">
       <div class="kicker display" id="kicker">${esc(meta.subtitle || "")}</div>
-      <h1 class="display" id="title">${esc(meta.title || "")}</h1>
+      <h1 class="display${(meta.title || "").length > 12 ? " long" : ""}" id="title">${esc(meta.title || "")}</h1>
     </div>
     <div class="board-status">
       <div class="board-links">
@@ -76,7 +76,7 @@
     </div>
   </header>
   <div id="boards"></div>
-  ${cfg.tipRef ? `<p class="end-tip" id="end-tip" hidden>Had fun? <a href="https://ko-fi.com/kavyaj?ref=${encodeURIComponent(cfg.tipRef)}" target="_blank" rel="noopener" data-umami-event="tip-jar-click" data-umami-event-location="endscreen">The tip jar keeps the next quiz coming.</a></p>` : '<p class="end-tip" id="end-tip" hidden></p>'}`;
+  ${cfg.tipRef ? `<p class="end-tip" id="end-tip" hidden>Had fun? <a href="https://ko-fi.com/kavyaj?ref=${encodeURIComponent(cfg.tipRef)}" target="_blank" rel="noopener" data-umami-event="tip-jar-click" data-umami-event-location="endscreen">The tip jar keeps the next quiz coming.</a>${cfg.nextQuiz ? ` Next up: <a href="${esc(cfg.nextQuiz.href)}" data-umami-event="next-quiz-click">${esc(cfg.nextQuiz.label)}</a>.` : ""}</p>` : '<p class="end-tip" id="end-tip" hidden></p>'}`;
   }
 
   function help(cfg) {

@@ -133,19 +133,23 @@ body {
   gap: 2vw;
 }
 
-/* Home link: small house in the top-left corner, same cream-and-maroon pill look as the board tabs */
+/* Link to /quizzes/ in the top-left corner, same cream-and-maroon pill look as the board tabs */
 .board-left { justify-self: start; display: flex; align-items: center; gap: 0.7vw; font-size: max(11px, min(1.65vw, 2.8vh)); }
 .home-link {
-  position: relative;
   flex: none;
-  width: calc(2.95em + 6px); height: calc(2.95em + 6px);   /* the same height as the tabs pill: its 2.95em of content plus two 3px borders */
+  display: flex; align-items: center; gap: .35em;
+  height: calc(2.95em + 6px);   /* the same height as the tabs pill: its 2.95em of content plus two 3px borders */
+  padding: 0 .9em 0 .75em;
   background: var(--cream);
   color: var(--maroon);
   border: 3px solid var(--maroon);
-  border-radius: 50%;
+  border-radius: 999px;
+  text-decoration: none;
+  line-height: 1; white-space: nowrap;
   transition: background-color .15s;
 }
-.home-link svg { position: absolute; inset: 24%; width: 52%; height: 52%; }
+.home-link svg { width: 1.35em; height: 1.35em; }
+.home-link span { padding-top: .12em; }
 .home-link:hover { background: rgba(237, 92, 136, .2); }
 .home-link:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
 
@@ -231,6 +235,7 @@ body {
   color: var(--maroon);
 }
 
+.title-block h1.long { font-size: min(3.3vw, 5.4vh); text-wrap: balance; }
 .board-status {
   justify-self: end;
   display: flex;
@@ -881,15 +886,23 @@ kbd {
 }
 .answers-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; margin-right: .75rem; }
 
+/* Narrower windows: the label goes under the house, so the title keeps its room */
+@media (max-width: 1300px) {
+  .home-link { flex-direction: column; justify-content: center; gap: .1em; padding: 0 .9em; border-radius: 1em; }
+  .home-link span { padding: 0; font-size: .72em; }
+}
 /* Phones: the TV sizes above shrink to 4-6px on a phone, so the header gets real pixel sizes and stacks.
    Row 1: home, title, score. Row 2: the three board tabs. Row 3: the links. */
 @media (max-width: 700px) {
   .board-header { grid-template-columns: auto 1fr auto; row-gap: 8px; column-gap: 10px; }
   .board-left, .board-status { display: contents; }
-  .home-link { grid-row: 1; grid-column: 1; width: 44px; height: 44px; }
+  .home-link { grid-row: 1; grid-column: 1; flex-direction: column; justify-content: center; gap: 1px; height: 46px; padding: 0 7px; border-radius: 14px; font-size: 10px; }
+  .home-link svg { width: 20px; height: 20px; }
+  .home-link span { padding: 0; font-size: 1em; }
   .title-block { grid-row: 1; grid-column: 2; }
   .title-block .kicker { font-size: 10px; border-width: 2px; }
   .title-block h1 { font-size: 24px; line-height: 1.05; }
+  .title-block h1.long { font-size: min(5.6vw, 22px); line-height: 1.05; }
   .readout { grid-row: 1; grid-column: 3; font-size: 15px; border-width: 2px; }
   .board-switch { grid-row: 2; grid-column: 1 / -1; justify-self: stretch; grid-template-columns: repeat(3, 1fr); font-size: 15px; border-width: 2px; }
   .board-links { grid-row: 3; grid-column: 1 / -1; width: auto; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 6px; }
@@ -904,6 +917,9 @@ kbd {
   /* An open square */
   .q-frame { padding: 18px 16px; }
   .q-head { flex-wrap: wrap; gap: 8px; }
+  .q-body { overflow-y: auto; }                       /* a long paragraph scrolls rather than getting cut off */
+  .q-progress { order: 6; flex-basis: 100%; margin: 0; gap: 6px; }
+  .q-progress i { width: 12px; height: 12px; border-width: 2px; }
   .q-cat { font-size: min(4.4vw, 17px); letter-spacing: 0; border-width: 2.5px; }
   .q-pts { font-size: 21px; border-width: 2.5px; }
   .q-close { margin-left: auto; width: 40px; height: 40px; font-size: 18px; opacity: .7; }
@@ -930,6 +946,7 @@ kbd {
 /* Phones held sideways */
 @media (max-height: 480px) and (min-width: 701px) {
   .board-header { gap: 10px; }
+  .q-body { overflow-y: auto; }
   .board-status { gap: 6px; }
   .board-links { gap: 0 10px; min-width: 190px; }
   .key-hint { opacity: 1; padding: 3px 2px; }

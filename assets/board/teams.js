@@ -9,7 +9,7 @@
    - "Play without scores" hides all of it. The Teams link brings it back.
 
    HOW THE ENGINE USES IT (board.js)
-     BoardTeams.init({ onChange, track, hasProgress })   once, after the page is built
+     BoardTeams.init({ onChange, track, hasProgress, picks, nextQuiz })   once, after the page is built
      .on()                    true when a scored game is set up
      .snapshot() / .restore(raw)   the part of the saved game (and backup file) that belongs to teams
      .record(turn) / .revert(turn) add or take back one turn's points. turn = { team, deltas: [[teamId, points], ...] }
@@ -71,7 +71,7 @@
         <i class="tm-dot"></i>
         <input class="tm-name" data-i="${i}" value="${esc(t.name)}" maxlength="${NAME_MAX}" aria-label="Team ${i + 1} name" autocomplete="off" spellcheck="false">
         ${playing ? `<input class="tm-score" data-i="${i}" type="number" step="5" value="${t.score}" aria-label="Team ${i + 1} score">
-        <button type="button" class="tm-turn" data-i="${i}" aria-pressed="${t.id === draftTurn}">${t.id === draftTurn ? "Their turn" : "Give turn"}</button>` : ""}
+        <button type="button" class="tm-turn" data-i="${i}" aria-pressed="${t.id === draftTurn}">${t.id === draftTurn ? (hooks.picks ? "Their pick" : "Their turn") : (hooks.picks ? "Give pick" : "Give turn")}</button>` : ""}
         <button type="button" class="tm-x" data-i="${i}" aria-label="Remove team ${i + 1}"${draft.length <= MIN ? " disabled" : ""}>✕</button>
       </div>`).join("");
     root.querySelector(".tm-add").disabled = draft.length >= MAX;
@@ -196,7 +196,7 @@
     bar.hidden = !on();
     if (!on()) return;
     bar.innerHTML = list.map(t => `<button type="button" class="tm-team display tm-c${t.color}${!over && t.id === turnId ? " is-turn" : ""}" data-team="${t.id}" title="Rename, correct the score or change whose turn it is">
-        <i class="tm-dot"></i><span class="tm-label">${esc(t.name)}</span>${!over && list.length < MAX && t.id === turnId ? '<span class="tm-now">Your turn</span>' : ""}<b>${num(t.score)}</b>
+        <i class="tm-dot"></i><span class="tm-label">${esc(t.name)}</span>${!over && list.length < MAX && t.id === turnId ? '<span class="tm-now">' + (hooks.picks ? "Your pick" : "Your turn") + "</span>" : ""}<b>${num(t.score)}</b>
       </button>`).join("");
   }
 
@@ -209,9 +209,9 @@
     const ranked = list.slice().sort((a, b) => b.score - a.score);
     const top = ranked.filter(t => t.score === ranked[0].score);
     const head = top.length > 1 ? (next ? "It's a tie so far!" : "It's a tie!") : `${esc(top[0].name)} ${next ? "leads!" : "wins!"}`;
-    el.innerHTML = `<div class="tm-head display">${head}</div>
+    el.innerHTML = `<div class="tm-head display${hooks.picks ? " on-photo" : ""}">${head}</div>
       <ol class="display">${ranked.map(t => `<li class="tm-c${t.color}"><span>${1 + ranked.filter(o => o.score > t.score).length}</span><i class="tm-dot"></i><span class="tm-label">${esc(t.name)}</span><b>${num(t.score)}</b></li>`).join("")}</ol>
-      ${next ? `<button type="button" class="tm-btn display" data-next-board="${next.id}">On to ${esc(next.label)}</button>` : ""}`;
+      ${next ? `<button type="button" class="tm-btn display" data-next-board="${next.id}">On to ${esc(next.label)}</button>` : hooks.nextQuiz ? `<a class="tm-btn display" href="${esc(hooks.nextQuiz.href)}" data-umami-event="next-quiz-click">Next quiz: ${esc(hooks.nextQuiz.label)}</a>` : ""}`;
   }
 
   window.BoardTeams = {
@@ -258,7 +258,8 @@
 
     record(turn) {
       turn.deltas.forEach(([id, pts]) => { const t = byId(id); if (t) t.score += pts; });
-      if (byId(turn.team)) turnId = nextAfter(turn.team);
+      if (byId(turn.next)) turnId = turn.next;                 // buzz-in quizzes: whoever got it right picks next
+      else if (byId(turn.team)) turnId = nextAfter(turn.team);
     },
     revert(turn) {
       turn.deltas.forEach(([id, pts]) => { const t = byId(id); if (t) t.score -= pts; });

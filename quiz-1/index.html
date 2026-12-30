@@ -33,6 +33,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/assets/board-intro.css">
 <link rel="stylesheet" href="/assets/board/board.css">
+<link rel="stylesheet" href="/assets/board/teams.css">
+<link rel="stylesheet" href="/assets/board/buzzer.css">
 </head>
 <body>
 
@@ -757,12 +759,16 @@ window.BOARD_CONFIG = {
   answerLabel: "Answer",
   answersLink: { href: "answers/", label: "Answer sheet" },
   tipRef: "bollyquiz-endscreen",
-  resetNote: "reshuffles the lists",
+  tipPopup: { delayMs: 9000 },   // leaves time to read the standings first
+  teams: true,
+  buzzer: true,
+  nextQuiz: { href: "/quiz-2/", label: "Housefull" },
+  resetNote: "sets every score to zero (team names stay)",
   rules: {
     turn: [
-      "<b>Pick a square.</b> The number is what it's worth: 10 is the easiest, 50 the hardest. Whoever got the last one right picks next. The host chooses who goes first.",
-      "<b>Buzz to answer.</b> The fastest buzzer gets the first guess.",
-      "<b>Wrong?</b> It passes to the next fastest. Everyone gets one guess per question.",
+      "<b>Pick a square.</b> The number is what it's worth: 10 is the easiest, 50 the hardest. The first team on the list starts, then whoever got the last one right picks.",
+      "<b>Buzz to answer.</b> The fastest buzzer gets the first guess, and the host taps that team.",
+      "<b>Wrong?</b> It passes to the next fastest. Each team gets one guess per question.",
       "<b>Right?</b> You also get one shot at naming the person in the hidden photo behind the tiles.",
       "<b>The tile lifts.</b> The host shows the answer, and a bit more of the photo shows through."
     ],
@@ -774,24 +780,29 @@ window.BOARD_CONFIG = {
         <tr><th scope="row">Photo guessed wrong</th><td class="ru-minus">−50, and no more photo guesses on that board</td></tr>
       </table>
       <p>For example, a 30 is +30 if you're right and −15 if you're wrong.</p>
-      <p>Near misses are the host's call, so agree how strict to be before you start. Keep score on paper.</p>`
+      <p>Near misses are the host's call, so agree how strict to be before you start.</p>`
   },
   help: {
     sections: [
       { title: "Question", keys: [
         ["<kbd>Space</kbd> / <kbd>Enter</kbd> / <kbd>→</kbd>", "Next clue, then answer"],
-        ["<kbd>←</kbd>", "Step back one clue"],
+        ["<kbd>1</kbd> to <kbd>4</kbd>", "The team that buzzed"],
+        ["<kbd>Enter</kbd>", "Right answer, once a team is picked"],
+        ["<kbd>X</kbd>", "Wrong answer"],
+        ["<kbd>0</kbd>", "Nobody got it: show the answer"],
+        ["<kbd>←</kbd>", "Step back: the last tap, or one clue"],
         ["<kbd>R</kbd>", "Replay the audio clip from the start"],
         ["<kbd>Backspace</kbd> / <kbd>Esc</kbd>", "Back to board, <b>not</b> marked"]
       ] },
       { title: "Answer", keys: [
         ["<kbd>Space</kbd> / <kbd>Enter</kbd>", "Back to board and lift the tile"],
         ["<kbd>←</kbd>", "Hide the answer again"],
+        ["<kbd>U</kbd>", "Undo the points"],
         ["<kbd>Backspace</kbd> / <kbd>Esc</kbd>", "Back to board, <b>not</b> marked"]
       ] }
     ],
     notes: [
-      "Mouse works too: click a square to open it, use the <b>Reveal answer</b> / <b>Back to board</b> button to move on, ✕ to back out. Progress autosaves in this browser after every change, so closing or refreshing the page picks up where you left off.",
+      "Mouse works too: click a square to open it, use the buttons to move on, ✕ to back out. Scores and progress autosave in this browser after every change, so closing or refreshing the page picks up where you left off.",
       "Hosting? Open the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">answer sheet</a> on your phone at <b>bollyquiz.com/quiz-1/answers</b> so you can judge without turning round to the TV."
     ]
   }
@@ -800,6 +811,8 @@ window.BOARD_CONFIG = {
 <script src="/assets/board-intro.js"></script>
 
 <script src="/assets/board/rules.js"></script>
+<script src="/assets/board/teams.js"></script>
+<script src="/assets/board/buzzer.js"></script>
 <script src="/assets/board/board-ui.js"></script>
 <script src="/assets/board/tip-popup.js"></script>
 <script src="/assets/board/board.js"></script>
