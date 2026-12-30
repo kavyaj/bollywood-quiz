@@ -758,6 +758,24 @@ window.BOARD_CONFIG = {
   answersLink: { href: "answers/", label: "Answer sheet" },
   tipRef: "bollyquiz-endscreen",
   resetNote: "reshuffles the lists",
+  rules: {
+    turn: [
+      "<b>Pick a square.</b> The number is what it's worth: 10 is the easiest, 50 the hardest. Whoever got the last one right picks next. The host chooses who goes first.",
+      "<b>Buzz to answer.</b> The fastest buzzer gets the first guess.",
+      "<b>Wrong?</b> It passes to the next fastest. Everyone gets one guess per question.",
+      "<b>Right?</b> You also get one shot at naming the person in the hidden photo behind the tiles.",
+      "<b>The tile lifts.</b> The host shows the answer, and a bit more of the photo shows through."
+    ],
+    scoring: `<table class="ru-list">
+        <tr><th scope="row">Right answer</th><td>The square's points</td></tr>
+        <tr><th scope="row">Wrong answer</th><td class="ru-minus">Lose half the square's points</td></tr>
+        <tr><th scope="row">Nobody gets it</th><td>No one scores</td></tr>
+        <tr><th scope="row">Photo guessed right</th><td>+100</td></tr>
+        <tr><th scope="row">Photo guessed wrong</th><td class="ru-minus">−50, and no more photo guesses on that board</td></tr>
+      </table>
+      <p>For example, a 30 is +30 if you're right and −15 if you're wrong.</p>
+      <p>Near misses are the host's call, so agree how strict to be before you start. Keep score on paper.</p>`
+  },
   help: {
     sections: [
       { title: "Question", keys: [
@@ -781,6 +799,7 @@ window.BOARD_CONFIG = {
 </script>
 <script src="/assets/board-intro.js"></script>
 
+<script src="/assets/board/rules.js"></script>
 <script src="/assets/board/board-ui.js"></script>
 <script src="/assets/board/tip-popup.js"></script>
 <script src="/assets/board/board.js"></script>

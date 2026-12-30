@@ -694,6 +694,17 @@ window.BOARD_CONFIG = {
   tipRef: "bollyquiz-housefull",
   tipPopup: { delayMs: 9000 },   // leaves time to read the standings first
   resetNote: "sets every score to zero (team names stay)",
+  rules: {
+    turn: [
+      "<b>Pick a square.</b> The number is what it's worth: 10 is the easiest to act, 50 the hardest.",
+      "<b>The actor sees the title</b> on the host's phone. Nobody else looks.",
+      "<b>Act it out.</b> The host starts the clock, and the team has 60 seconds. No talking and no lip-syncing.",
+      "<b>Got it?</b> The host stops the clock and the team scores.",
+      "<b>Missed it?</b> The team loses points and the other teams can steal.",
+      "<b>The next team picks.</b> The highest score at the end wins."
+    ],
+    scoring: () => CharadeRules.scoring()
+  },
   help: {
     sections: [
       { title: "Before the clock", keys: [
@@ -714,14 +725,14 @@ window.BOARD_CONFIG = {
       ] }
     ],
     notes: [
-      "<b>How a turn goes:</b> the team picks a square and its actor goes to the host, who shows them the title on a phone from the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">title list</a> at <b>bollyquiz.com/quiz-2/answers</b>. The QR code for it is under <b>Host's phone</b> on the board. Start the clock, and the team has 60 seconds to guess. No phone? Choose <b>Peek on the TV</b> there: the actor holds <kbd>Space</kbd> to see the title while everyone else shuts their eyes.",
-      "<b>Points:</b> a guess earns one and a half times the square at the start, dropping every second to half of it at the end. A miss loses half the square, and the other teams get one guess between them to steal that half. <b>How scoring works</b>, above, shows the points for every square.",
+      "The QR code for the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">title list</a> is under <b>Host's phone</b> on the board. No phone? Choose <b>Peek on the TV</b> there, and the actor sees the title on the big screen while everyone else shuts their eyes.",
       "Teams, scores and lifted tiles save in this browser after every turn, so closing or refreshing the page picks up where you left off."
     ]
   }
 };
 </script>
 <script src="/assets/board-intro.js"></script>
+<script src="/assets/board/rules.js"></script>
 <script src="/assets/board/teams.js"></script>
 <script src="/assets/board/host-phone.js"></script>
 <script src="/assets/board/charades.js"></script>

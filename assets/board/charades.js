@@ -50,48 +50,15 @@
   const half = points => Math.round(points / 2);
   const scoreFor = (points, left) => Math.round(points * (0.5 + left / SECONDS));
 
-  // ------------------------------------------------- "How scoring works"
-  // Opens from anything with data-scoring-open: the Menu and the teams pop-up. The numbers come from the sums above.
-  let sheet = null, sheetFrom = null;
-  function openScoring(from) {
-    if (!sheet) {
-      sheet = document.createElement("div");
-      sheet.className = "bq-intro sc-pop";
-      sheet.innerHTML = `<div class="bq-intro__pop" role="dialog" aria-modal="true" aria-labelledby="sc-title">
-          <div class="bq-intro__bulbs" aria-hidden="true"></div>
-          <div class="bq-intro__card">
-            <h2 class="bq-intro__title" id="sc-title">How scoring works</h2>
-            <p class="sc-text">The faster your team guesses, the more it scores. Every second left on the clock adds points, and harder squares add more.</p>
-            <table class="sc-table">
-              <thead><tr><th scope="col">Square</th><th scope="col">Guessed right away</th><th scope="col">${SECONDS / 2} seconds left</th><th scope="col">Just in time</th><th scope="col">Missed</th></tr></thead>
-              <tbody>${[10, 20, 30, 40, 50].map(p => `<tr><th scope="row">${p}</th><td>${scoreFor(p, SECONDS)}</td><td>${scoreFor(p, SECONDS / 2)}</td><td>${scoreFor(p, 0)}</td><td class="sc-miss">−${half(p)}</td></tr>`).join("")}</tbody>
-            </table>
-            <p class="sc-text"><b>Steal:</b> after a miss, the other teams have ${STEAL_SECONDS} seconds for one guess between them. Get it right and win half the square. A wrong guess costs nothing.</p>
-            <div class="bq-intro__act"><button type="button" class="bq-intro__go">Got it</button></div>
-          </div>
-        </div>`;
-      sheet.querySelector(".bq-intro__go").addEventListener("click", closeScoring);
-    }
-    sheetFrom = from;
-    document.body.appendChild(sheet);                       // last in the page, so it sits above the pop-up it came from
-    layoutSheet();
-    sheet.querySelector(".bq-intro__go").focus({ preventScroll: true });
-  }
-  const sheetOpen = () => !!sheet && sheet.isConnected;
-  function layoutSheet() { if (sheetOpen() && window.BoardIntro) BoardIntro.layoutBulbs(sheet.querySelector(".bq-intro__bulbs"), sheet.querySelector(".bq-intro__pop")); }
-  function closeScoring() {
-    sheet.remove();
-    if (sheetFrom.closest(".tm-pop")) sheetFrom.focus({ preventScroll: true });   // from the Menu, the board gets the keyboard back
-  }
-  document.addEventListener("click", e => { const b = e.target.closest("[data-scoring-open]"); if (b) openScoring(b); });
-  window.addEventListener("resize", layoutSheet);
-  window.addEventListener("keydown", e => {
-    if (!sheetOpen()) return;
-    e.stopImmediatePropagation();
-    if (e.altKey || e.metaKey || e.ctrlKey || /^F\d+$/.test(e.key)) return;    // browser shortcuts work as normal
-    e.preventDefault();
-    if (!e.repeat && (e.key === "Enter" || e.key === " " || e.key === "Escape")) closeScoring();
-  }, true);
+  // The scoring half of the Rules pop-up (/assets/board/rules.js). The numbers come from the sums above.
+  window.CharadeRules = {
+    scoring: () => `<p>The faster your team guesses, the more it scores. Every second left on the clock adds points, and harder squares add more.</p>
+      <table class="ru-points">
+        <thead><tr><th scope="col">Square</th><th scope="col">Guessed right away</th><th scope="col">${SECONDS / 2} seconds left</th><th scope="col">Just in time</th><th scope="col">Missed</th></tr></thead>
+        <tbody>${[10, 20, 30, 40, 50].map(p => `<tr><th scope="row">${p}</th><td>${scoreFor(p, SECONDS)}</td><td>${scoreFor(p, SECONDS / 2)}</td><td>${scoreFor(p, 0)}</td><td class="ru-minus">−${half(p)}</td></tr>`).join("")}</tbody>
+      </table>
+      <p><b>Steal:</b> after a miss, the other teams have ${STEAL_SECONDS} seconds for one guess between them. Get it right and win half the square. A wrong guess costs nothing.</p>`
+  };
   let beepCtx = null;
   const chEl = () => $(".ch", qv);
 

@@ -151,7 +151,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
       storageOk = true;
     } catch (err) {
-      if (storageOk) toast("Autosave isn't available in this browser. Save backups from the Menu.", 6000);
+      if (storageOk) toast("Autosave isn't available in this browser. Save backups under Controls.", 6000);
       storageOk = false;
     }
   }
@@ -980,6 +980,6 @@
   if (restored && liftedTotal() > 0) {
     const when = restored.savedAt ? new Date(restored.savedAt)
       .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-    toast(`Picked up where you left off${when ? ` (saved ${when})` : ""}: ${liftedTotal()} squares lifted. New game is in the Menu.`, 7000);
+    toast(`Picked up where you left off${when ? ` (saved ${when})` : ""}: ${liftedTotal()} squares lifted. New game is under Controls.`, 7000);
   }
 })();

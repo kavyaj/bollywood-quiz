@@ -116,8 +116,8 @@ in each hidden photo.
 
 ## Host keys
 
-Press **H** at any time to see these keys on screen. You can also use the
-mouse: click a square to open it, then use the on-screen buttons.
+Press **H** (or click **Controls**) at any time to see these keys on screen.
+You can also use the mouse: click a square to open it, then use the on-screen buttons.
 
 ### On the board
 

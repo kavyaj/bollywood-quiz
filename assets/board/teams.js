@@ -131,7 +131,7 @@
           <div class="tm-tools">
             <button type="button" class="tm-tool tm-add">+ Add a team</button>
             <button type="button" class="tm-tool tm-shuffle">Shuffle names</button>
-            <button type="button" class="tm-how" data-scoring-open>How scoring works</button>
+            <button type="button" class="tm-how" data-rules-open>Rules and scoring</button>
           </div>
           <div class="bq-intro__act">
             <button type="button" class="bq-intro__go tm-go"></button>
