@@ -77,6 +77,9 @@
 .tm-off[hidden] { display: none; }
 .tm-cancel { margin-left: 0; }
 
+.tm-how { appearance: none; background: none; border: 0; padding: 0; margin-left: auto; color: var(--maroon); font: 600 calc(var(--u) * 1.05)/1.4 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tm-how:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
+
 /* Phones held upright */
 @media (max-width: 700px) {
   .tm-bar { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 15px; }
@@ -86,6 +89,7 @@
   .q-team { order: 5; flex-basis: 100%; margin: 0; font-size: 18px; }
   .q-team + .q-close { margin-left: auto; }
   .tm-tools { flex-wrap: wrap; }
+  .tm-how { font-size: 14px; padding: 8px 0; margin-left: 0; }
   .tm-row input { font-size: 17px; }                  /* under 16px, an iPhone zooms the page when you tap a box */
   .tm-turn, .tm-tool { font-size: 15px; }
   .tm-off { font-size: 14px; padding: 8px 0; }

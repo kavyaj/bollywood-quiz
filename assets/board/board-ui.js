@@ -91,6 +91,7 @@
       <button type="button" class="menu-btn display" data-menu="save">Save a backup</button>
       <button type="button" class="menu-btn display" data-menu="load">Load a backup</button>
       <button type="button" class="menu-btn display" data-menu="lift">Lift all tiles</button>
+      ${cfg.teams ? '<button type="button" class="menu-btn display" data-scoring-open>How scoring works</button>' : ""}
     </div>
     <h2 class="display keys-only">Host keys</h2>
     <div class="help-grid keys-only">
