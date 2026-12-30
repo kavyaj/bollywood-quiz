@@ -86,3 +86,28 @@
 .hp-peek { appearance: none; background: none; border: 0; padding: 0; margin-left: auto; color: var(--maroon); opacity: .8; font: 600 calc(var(--u) * 1.05)/1.4 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .hp-pop button:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
 @media (max-width: 700px) { .hp-cols { grid-template-columns: 1fr; } }
+
+/* Phones held upright: the TV sizes above go by the width, which makes them tiny here */
+@media (max-width: 700px) {
+  .ch-dial { width: calc(var(--fit) * min(70vw, 40vh)); }
+  .ch-time { font-size: calc(var(--fit) * min(32vw, 18vh)); }
+  .ch-msg { font-size: calc(var(--fit) * 21px); }
+  .ch-btns { gap: 12px; padding-bottom: 6px; }
+  .ch-btn { font-size: calc(var(--fit) * 20px); border-width: 3px; min-height: 46px; }
+  .ch-small { font-size: calc(var(--fit) * 17px); }
+  .ch-missed { font-size: calc(var(--fit) * 25px); }
+  .ch-ask { font-size: calc(var(--fit) * 32px); }
+  .ch-steal-time { font-size: calc(var(--fit) * 58px); }
+  .ch.steal-over .ch-steal-time { font-size: calc(var(--fit) * 28px); }
+  .ch-was { font-size: calc(var(--fit) * 40px); }
+  .ch-deltas { gap: 10px; font-size: calc(var(--fit) * 21px); }
+  .ch-delta { border-width: 3px; }
+  .ch-link { font-size: 15px; padding: 8px 0; }
+  .ch-eyes { font-size: calc(var(--fit) * 27px); }
+  .ch-card { width: 100%; }
+  .ch-title { font-size: calc(var(--fit) * 36px); }
+  .ch-cover { font-size: calc(var(--fit) * 56px); }
+  .ch-hold { font-size: calc(var(--fit) * 24px); }
+  .ch-hint { font-size: 15px; }
+}
+@media (hover: none) and (pointer: coarse) { .ch-btn kbd, .ch-keys { display: none; } }   /* no keyboard to press them on */

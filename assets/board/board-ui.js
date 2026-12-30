@@ -63,11 +63,13 @@
       <h1 class="display" id="title">${esc(meta.title || "")}</h1>
     </div>
     <div class="board-status">
-      <span class="key-hint"><kbd>H</kbd> keys</span>
+      <div class="board-links">
+      <button type="button" class="key-hint cats-link" data-menu-open title="New game, undo, backups and keys (H)">Menu</button>
       ${hasIntro ? '<button type="button" class="key-hint cats-link" data-board-intro-open>Categories</button>' : ""}
       ${cfg.teams ? '<button type="button" class="key-hint cats-link" data-teams-open>Teams</button>' : ""}
       ${cfg.host ? '<button type="button" class="key-hint cats-link" data-host-open>Host\'s phone</button>' : ""}
       ${answers}
+      </div>
       <span class="readout display" id="readout">0 / 25 lifted</span>
     </div>
   </header>
@@ -81,8 +83,17 @@
     if (cfg.teams) boardKeys.splice(-1, 0, ["<kbd>T</kbd>", "Teams: names, scores and whose turn"]);
     const sections = [["Board", boardKeys]]
       .concat((h.sections || []).map(s => [s.title, s.keys]));
-    return `<h2 class="display">Host keys</h2>
-    <div class="help-grid">
+    // Everything here that has a key also has a button, so a phone or tablet can do it too.
+    return `<div class="menu-head"><h2 class="display">Menu</h2><button type="button" class="menu-x" aria-label="Close the menu">✕</button></div>
+    <div class="menu-btns">
+      <button type="button" class="menu-btn display main" data-menu="new">New game</button>
+      <button type="button" class="menu-btn display" data-menu="undo">Undo last ${cfg.teams ? "turn" : "lift"}</button>
+      <button type="button" class="menu-btn display" data-menu="save">Save a backup</button>
+      <button type="button" class="menu-btn display" data-menu="load">Load a backup</button>
+      <button type="button" class="menu-btn display" data-menu="lift">Lift all tiles</button>
+    </div>
+    <h2 class="display keys-only">Host keys</h2>
+    <div class="help-grid keys-only">
       ${sections.map(([t, k]) => section(t, k)).join("\n      ")}
     </div>
     ${(h.notes || []).map(n => `<p class="help-foot">${n}</p>`).join("\n    ")}`;
@@ -102,8 +113,11 @@
       `<div id="confirm" hidden>
   <div class="confirm-card frame">
     <h2 class="display">Start a new game?</h2>
-    <p>This puts every tile back on all three boards and ${esc(cfg.resetNote || "clears the game")}. Save a backup first with <kbd>S</kbd> if you might want this session back.</p>
-    <div class="confirm-keys"><kbd>Enter</kbd> start new game &nbsp;·&nbsp; <kbd>Esc</kbd> cancel</div>
+    <p>This puts every tile back on all three boards and ${esc(cfg.resetNote || "clears the game")}. If you might want this game back, save a backup from the Menu first.</p>
+    <div class="confirm-keys">
+      <button type="button" class="menu-btn display main" data-confirm="yes">Start a new game <kbd>Enter</kbd></button>
+      <button type="button" class="menu-btn display" data-confirm="no">Cancel <kbd>Esc</kbd></button>
+    </div>
   </div>
 </div>
 <div id="toast" role="status"></div>

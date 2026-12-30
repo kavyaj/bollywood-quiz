@@ -18,6 +18,7 @@
 (function () {
   "use strict";
 
+  const TOUCH = !!(window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches);
   const MIN = 2, MAX = 4, NAME_MAX = 16, SCORE_MAX = 99999;
   const NAMES = ["The Gupshup Gang", "Filmy Keedas", "Desi Boys", "Maggi Masala", "Patakhas", "Mirchi Gang", "Sharma Ji k Bete",
     "Maa Qasam", "Paapa ki Pari", "Jhakkas Janta", "Apun log", "Bhidu", "Champak Champs", "Rasna Gang", "Kalesh Gang",
@@ -77,7 +78,9 @@
     root.querySelector(".tm-title").textContent = playing ? "Teams and scores" : "Who's playing?";
     root.querySelector(".tm-sub").textContent = playing ? "Rename a team, correct a score or add a late team." : "Click a name to change it. Two to four teams.";
     root.querySelector(".tm-go").textContent = playing ? "Done" : "Let's play";
-    root.querySelector(".tm-hint").innerHTML = mode === null ? "" : "<kbd>Esc</kbd> closes without changes";
+    root.querySelector(".tm-cancel").hidden = mode === null;
+    root.classList.toggle("tm-playing", playing);
+    if (TOUCH && /^\.tm-name/.test(focus || "")) focus = ".tm-go";      // focusing a name would throw up the on-screen keyboard
     if (focus) { const el = root.querySelector(focus); if (el) { el.focus({ preventScroll: true }); if (el.select) el.select(); } }
     if (window.BoardIntro) BoardIntro.layoutBulbs(root.querySelector(".bq-intro__bulbs"), pop);
   }
@@ -131,7 +134,7 @@
           </div>
           <div class="bq-intro__act">
             <button type="button" class="bq-intro__go tm-go"></button>
-            <span class="bq-intro__hint tm-hint"></span>
+            <button type="button" class="tm-off tm-cancel">Cancel</button>
             <button type="button" class="tm-off">Play without scores</button>
           </div>
         </div>
@@ -150,6 +153,7 @@
       if (!b || !draft) return;
       const i = +b.dataset.i;
       if (b.classList.contains("tm-go")) confirm();
+      else if (b.classList.contains("tm-cancel")) close();
       else if (b.classList.contains("tm-off")) playWithoutScores();
       else if (b.classList.contains("tm-add")) { addTeam(); paintRows(`.tm-name[data-i="${draft.length - 1}"]`); }
       else if (b.classList.contains("tm-turn")) { draftTurn = draft[i].id; paintRows(`.tm-turn[data-i="${i}"]`); }

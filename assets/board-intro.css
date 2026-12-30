@@ -110,6 +110,19 @@
   .bq-intro__row { grid-template-columns: 1fr; gap: 4px; }
   .bq-intro__cat { justify-self: start; }
 }
+/* Small phones */
+@media (max-width: 520px) and (max-height: 600px) {
+  .bq-intro:not(.hp-pop) .bq-intro__sub { display: none; }
+  .bq-intro__row { padding: 3px 0; }
+}
+/* Phones held sideways: keep the button in view */
+@media (max-height: 480px) and (min-width: 521px) {
+  .bq-intro:not(.hp-pop) .bq-intro__sub { display: none; }
+  .bq-intro__row { padding: 2px 0; }
+  .bq-intro__rule { margin-top: 3px; padding: 4px 10px; }
+  .bq-intro__act { margin-top: 7px; }
+}
+@media (hover: none) and (pointer: coarse) { .bq-intro__hint:has(kbd) { display: none; } }   /* the hint is all keys, which a phone doesn't have */
 @media (prefers-reduced-motion: reduce) {
   .bq-intro__pop { animation: none; }
   .bq-intro__bulb { animation: none; background: #FFE9A8; box-shadow: 0 0 6px 2px rgba(255, 220, 130, .7); }

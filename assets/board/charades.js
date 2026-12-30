@@ -43,7 +43,7 @@
   //   steal:  (teams) the acting team missed; the host picks who stole it, if anyone
   //   result: (teams) the title and the points
   let SECONDS = 60;
-  const STEAL_SECONDS = 10;
+  const STEAL_SECONDS = 30;
   const DOUBLE_PRESS_MS = 800;   // a second Enter this soon after starting the clock is a slip, not a guess
   let ch = null;            // { phase, first, left, steal, timer, paused, startedAt, turn, from }
   const scoring = () => !!(teams && teams.on());
@@ -91,7 +91,7 @@
     // The circle glides: while the clock runs it is always heading for where the next second ends.
     $(".ch-pie", el).style.setProperty("--p", Math.max(0, ch.timer ? ch.left - 1 : ch.left) / SECONDS);
     $(".ch-msg", el).textContent = ch.left === 0 && !scoring() ? "Time's up! Other team: one guess for half the points."
-      : ch.paused ? "Paused. Press P to carry on."
+      : ch.paused ? "Paused"
       : ch.phase === "ready" ? "Actor, get your title from the host" : "";
     const pause = $('[data-ch="pause"]', el);
     if (pause) pause.firstChild.textContent = ch.paused ? "Resume " : "Pause ";
@@ -243,7 +243,7 @@
             <div class="ch-eyes display">Everyone except the actor: eyes closed!</div>
             <div class="ch-card"><div class="ch-title display">${esc(p)}</div><div class="ch-cover display" aria-hidden="true">???</div></div>
             <div class="ch-hold display" role="button">Hold to peek</div>
-            <div class="ch-hint">Actor: hold <kbd>Space</kbd>, or press and hold the button. Let go and it hides.</div>
+            <div class="ch-hint">Actor: <span class="ch-keys">hold <kbd>Space</kbd>, or </span>press and hold the button. Let go and it hides.</div>
             ${host ? '<button type="button" class="ch-link" data-ch="ready">Use the host\'s phone instead</button>' : ""}
           </div>
           <div class="ch-clock">
@@ -253,7 +253,7 @@
             </div>
             <div class="ch-msg display"></div>
             <div class="ch-btns ch-when-ready">${button("start", "Start the clock", "Enter")}</div>
-            ${scoring() ? `<div class="ch-btns ch-when-act">${button("got", "Got it!", "Enter")}${button("miss", "Missed", "X", true)}${button("pause", "Pause", "P", true)}</div>` : ""}
+            <div class="ch-btns ch-when-act">${scoring() ? button("got", "Got it!", "Enter") + button("miss", "Missed", "X", true) : ""}${button("pause", "Pause", "P", true)}</div>
           </div>
           <div class="ch-steal"></div>
           <div class="ch-result"></div>

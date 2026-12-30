@@ -74,5 +74,38 @@
 .q-team { margin-left: auto; font-size: min(2.2vw, 3.8vh); }
 .q-team + .q-close { margin-left: .6vw; }
 
-@media (max-width: 700px) { .tm-now { display: none; } .tm-row { flex-wrap: wrap; } }
+.tm-off[hidden] { display: none; }
+.tm-cancel { margin-left: 0; }
+
+/* Phones held upright */
+@media (max-width: 700px) {
+  .tm-bar { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 15px; }
+  .tm-team { border-width: 2.5px; }
+  .tm-team:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tm-now { display: none; }
+  .q-team { order: 5; flex-basis: 100%; margin: 0; font-size: 18px; }
+  .q-team + .q-close { margin-left: auto; }
+  .tm-tools { flex-wrap: wrap; }
+  .tm-row input { font-size: 17px; }                  /* under 16px, an iPhone zooms the page when you tap a box */
+  .tm-turn, .tm-tool { font-size: 15px; }
+  .tm-off { font-size: 14px; padding: 8px 0; }
+  .tm-x { padding: 8px; font-size: 18px; }
+  .tm-playing .tm-row { flex-wrap: wrap; row-gap: 6px; margin-top: 14px; }
+  .tm-playing .tm-name { flex: 1 1 60%; }
+  .tm-playing .tm-x { order: 1; }
+  .tm-playing .tm-score { order: 2; flex: 1; width: auto; margin-left: 24px; }
+  .tm-playing .tm-turn { order: 3; flex: 1; width: auto; margin-right: 36px; }
+  .tm-head { font-size: min(9cqw, 40px); }
+  .tm-stand ol { width: 90cqw; font-size: 17px; gap: 8px; }
+  .tm-stand .tm-btn { font-size: 18px; }
+}
+/* Phones held sideways */
+@media (max-height: 480px) and (min-width: 701px) {
+  .tm-pop:not(.tm-playing) .tm-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .tm-pop .bq-intro__pop { width: 94vw; }
+  .tm-row { margin-top: 5px; }
+  .tm-row input { padding-top: 3px; padding-bottom: 1px; font-size: 16px; }
+  .tm-tools, .tm-pop .bq-intro__act { margin-top: 8px; }
+  .tm-stand .tm-btn { font-size: 15px; }
+}
 @media (prefers-reduced-motion: reduce) { .tm-stand { animation: none; } }

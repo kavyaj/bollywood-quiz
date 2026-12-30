@@ -67,7 +67,7 @@
             </div>
             <div class="bq-intro__act">
               <button type="button" class="bq-intro__go">I've got it</button>
-              <span class="bq-intro__hint">Find this again under <b>Host's phone</b>, top right.</span>
+              <span class="bq-intro__hint">Find this again under <b>Host's phone</b>.</span>
               <button type="button" class="hp-peek">No phone? Peek on the TV</button>
             </div>
           </div>

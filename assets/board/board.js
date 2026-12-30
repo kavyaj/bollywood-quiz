@@ -151,7 +151,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
       storageOk = true;
     } catch (err) {
-      if (storageOk) toast("Autosave isn't available in this browser. Use <kbd>S</kbd> to save backups.", 6000);
+      if (storageOk) toast("Autosave isn't available in this browser. Save backups from the Menu.", 6000);
       storageOk = false;
     }
   }
@@ -562,7 +562,7 @@
   // Chrome refused to start playback without a key press or click.
   function showAudioBlocked() {
     const ui = $(".audio-state", qv);
-    if (ui) ui.innerHTML = '<span class="idle-label">Press <kbd>R</kbd> to play</span>';
+    if (ui) ui.innerHTML = '<span class="idle-label">Press the play button</span>';
   }
 
   // Plays the whole clip; it stops by itself at the end.
@@ -752,7 +752,7 @@
       nudgeBoard = next;
       renderBoard();
       if (Teams && Teams.on()) return;          // the standings already have a button for the next board
-      toast(`${NAMES[doneId] || "Board " + doneId} done! Next up: <b>${NAMES[next] || "Board " + next}</b>. Press <kbd>${next}</kbd> or click its tab.`, 6000);
+      toast(`${NAMES[doneId] || "Board " + doneId} done! Next up: <b>${NAMES[next] || "Board " + next}</b>. Choose its tab to carry on.`, 6000);
     }, waitMs);
   }
 
@@ -781,6 +781,11 @@
   function toggleHelp(force) {
     state.help = typeof force === "boolean" ? force : !state.help;
     $("#help").hidden = !state.help;
+    if (state.help) {
+      $("#help .help-card").scrollTop = 0;
+      // Undo, backups and lifting belong to the board, not to an open square.
+      document.querySelectorAll("[data-menu]").forEach(b => { b.disabled = state.view !== "board" || (b.dataset.menu === "undo" && !state.history.length); });
+    }
   }
 
   // ---------------------------------------------------------- keyboard
@@ -901,8 +906,21 @@
     t.addEventListener("mousedown", e => e.preventDefault());
     t.addEventListener("click", () => { if (state.view === "board") switchBoard(+t.dataset.board); });
   });
+  const MENU = { new: () => toggleConfirm(true), undo, save: saveBackup, load: () => fileInput.click(), lift: liftAll };
+  const menuLink = $("[data-menu-open]");
+  menuLink.addEventListener("mousedown", e => e.preventDefault());
+  menuLink.addEventListener("click", () => toggleHelp(true));
+  $("#help").addEventListener("click", e => {
+    const b = e.target.closest("[data-menu]");
+    if (b) { b.blur(); toggleHelp(false); MENU[b.dataset.menu](); }
+  });
   $("#help").addEventListener("click", e => { if (!e.target.closest(".help-more")) toggleHelp(false); });   // a click on the folded quiz list is not "dismiss"
-  $("#confirm").addEventListener("click", () => toggleConfirm(false));
+  $("#confirm").addEventListener("click", e => {
+    const b = e.target.closest("[data-confirm]");
+    if (b) b.blur();
+    toggleConfirm(false);
+    if (b && b.dataset.confirm === "yes") startNewGame();
+  });
 
   window.addEventListener("resize", fitQuestion);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQuestion);
@@ -962,6 +980,6 @@
   if (restored && liftedTotal() > 0) {
     const when = restored.savedAt ? new Date(restored.savedAt)
       .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-    toast(`Picked up where you left off${when ? ` (saved ${when})` : ""}: ${liftedTotal()} squares lifted. <kbd>Shift</kbd>+<kbd>N</kbd> for a new game.`, 7000);
+    toast(`Picked up where you left off${when ? ` (saved ${when})` : ""}: ${liftedTotal()} squares lifted. New game is in the Menu.`, 7000);
   }
 })();
