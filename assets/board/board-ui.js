@@ -3,7 +3,7 @@
 
    WHAT A QUIZ PAGE SUPPLIES (window.BOARD_CONFIG, plus QUIZ.meta.title and QUIZ.meta.subtitle for the heading)
      answersLink   { href: "answers/", label: "Title list" }   the header link to the host's answer page (optional)
-     rules         { turn: [...], scoring: "..." }             the Rules pop-up, see /assets/board/rules.js (optional)
+     rules         { turn: [...], scoring: "..." }             the Rules pop-up, see /assets/board/rules.js
      tipRef        "bollyquiz-my-quiz"      tags the end-of-quiz tip-jar link, so its clicks can be told apart
      resetNote     "clears the game"        finishes "This puts every tile back on all three boards and ..."
      help          { sections: [...], notes: [...] }          what is specific to this quiz's help screen:
@@ -65,7 +65,7 @@
     </div>
     <div class="board-status">
       <div class="board-links">
-      ${cfg.rules ? '<button type="button" class="key-hint cats-link" data-rules-open>Rules</button>' : ""}
+      <button type="button" class="key-hint cats-link" data-rules-open>Rules</button>
       ${hasIntro ? '<button type="button" class="key-hint cats-link" data-board-intro-open>Categories</button>' : ""}
       ${cfg.teams ? '<button type="button" class="key-hint cats-link" data-teams-open>Teams</button>' : ""}
       ${cfg.host ? '<button type="button" class="key-hint cats-link" data-host-open>Host\'s phone</button>' : ""}

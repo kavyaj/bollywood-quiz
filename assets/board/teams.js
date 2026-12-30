@@ -248,12 +248,11 @@
       if (list.length) turnId = byId(raw.turn) ? raw.turn : list[0].id;
     },
 
-    /* New game: same teams, no points, and the set-up screen again. */
+    /* New game: same teams, no points, and needsSetup() again, so the engine opens the set-up screen. */
     newGame() {
       list.forEach(t => { t.score = 0; });
       turnId = list.length ? list[0].id : null;
       mode = null;
-      open();
     },
 
     record(turn) {

@@ -9,7 +9,7 @@
      board.js             this file: the game itself
      teams.js/.css        optional teams, turns and scores, switched on with teams: true in BOARD_CONFIG
      buzzer.js/.css       optional buzz-in scoring on top of teams, switched on with buzzer: true in BOARD_CONFIG
-     rules.js             optional Rules pop-up, switched on with rules in BOARD_CONFIG
+     rules.js             the Rules pop-up, the first thing every new game shows; the quiz supplies rules in BOARD_CONFIG
      host-phone.js        optional QR pop-up for the host's phone, switched on with host in BOARD_CONFIG
      charades.js/.css     optional plug-in for charade squares (any other special square type is a plug-in too)
      ../board-intro.js    the first-open category pop-up
@@ -21,10 +21,10 @@
    3. window.BOARD_CONFIG, in the script after the data. Use a different appId and storageKey for each quiz, since they
       keep one quiz's saved game apart from another's:
         appId, storageKey         required
+        rules                     required: { turn, scoring } for the Rules pop-up; see /assets/board/rules.js
         downloadPrefix, answerLabel   optional (defaults "quiz-session" and "Answer")
         teams (optional)          true adds teams, turns and scores: load teams.css and teams.js too
         buzzer (optional)         true lets any team answer, with the host marking right or wrong: load buzzer.css and buzzer.js too
-        rules (optional)          the Rules pop-up: load rules.js too
         nextQuiz (optional)       { href, label }: the quiz to offer when every board is finished
         host (optional)           { href, label, qr, text }, the answers page the host opens on a phone, shown as a QR code at the start: load host-phone.js too
         answersLink, tipRef, resetNote, help   the quiz's own wording on the screens; see /assets/board/board-ui.js
@@ -33,7 +33,7 @@
       leave them. Add the quiz to tools/site-pages.json and sitemap.xml, then run
       python tools/site.py sync   and   python tools/site.py check
    5. If the quiz uses charade squares, keep the charades.css link and charades.js script; if not, delete them.
-   The scripts must load in this order, at the end of the body: board-intro.js, [rules.js], [teams.js], [buzzer.js], [host-phone.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
+   The scripts must load in this order, at the end of the body: board-intro.js, rules.js, [teams.js], [buzzer.js], [host-phone.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
    Square types built in: emoji, text, longText, list, clueChain, audio, image. */
 (() => {
   "use strict";
@@ -44,6 +44,9 @@
   if (!CFG.tipRef) CFG.tipRef = CFG.appId;   // tags the Ko-fi links; every quiz gets the tip jar without extra set-up
   // The tip jar pop-up (/assets/board/tip-popup.js) is optional: a quiz page without it simply has none.
   const Tip = window.BoardTip || { init() {}, schedule() {}, reset() {} };
+  // The Rules pop-up (/assets/board/rules.js), which opens every new game.
+  const Rules = CFG.rules ? window.BoardRules : null;
+  if (!Rules) throw new Error("board.js: every quiz needs rules in BOARD_CONFIG, and /assets/board/rules.js loaded before this file.");
   // Teams and scores (/assets/board/teams.js): only for a quiz that sets teams: true.
   const Teams = CFG.teams ? window.BoardTeams : null;
   if (CFG.teams && !Teams) throw new Error("board.js: teams is on, so load /assets/board/teams.js before it.");
@@ -260,11 +263,19 @@
     state.cursor = { 1: { col: 0, row: 0 }, 2: { col: 0, row: 0 }, 3: { col: 0, row: 0 } };
     assignShuffles();
     if (Teams) Teams.newGame();
+    Rules.reset();
     persist();
+    openGame();
     renderBoard();
     track("new-game");
     gameStartTracked = false; // the first square of the new game counts as a new game-start
     toast("New game. All boards reset.");
+  }
+
+  // What a new game shows, in order: the rules, then the teams. The host's phone and the categories follow from renderBoard().
+  function openGame() {
+    if (Rules.due() && !liftedTotal()) Rules.open();
+    else if (Teams && Teams.needsSetup()) Teams.open();
   }
 
   let toastTimer = null;
@@ -971,7 +982,7 @@
     toBoard: () => closeQuestion(true),
     moreClues: () => { const { cell } = currentCell(); return cell.promptType === "clueChain" && state.clueStep < cell.prompt.length - 1; } });
 
-  const boardFree = () => state.view === "board" && !state.help && !confirmOpen && !(Teams && Teams.isOpen());
+  const boardFree = () => state.view === "board" && !state.help && !confirmOpen && !Rules.isOpen() && !(Teams && Teams.isOpen());
   if (Host) Host.init({
     config: CFG, track,
     storageKey: STORAGE_KEY + ":host",
@@ -984,7 +995,8 @@
   if (restored) applySession(restored);
   else assignShuffles();
 
-  if (Teams && Teams.needsSetup()) Teams.open();
+  Rules.init({ storageKey: STORAGE_KEY + ":rules-seen", onClose: () => { openGame(); renderBoard(); } });
+  openGame();
 
   // Category explainer pop-up (/assets/board-intro.js). Set-up notes are at the top of that file.
   if (window.BoardIntro) BoardIntro.init({

@@ -29,7 +29,7 @@ WHAT check LOOKS AT
     footer links to), and every public page except the quiz boards has the footer and its stylesheet
   - every quiz board also has the copyright line with the Terms link
   - every quiz page (/quiz-N/) has valid data (3 boards of 5 x 5, a blurb on each category, hidden images that exist),
-    its own settings (appId and storageKey not shared with another quiz) and the shared scripts in the right order
+    its own settings (appId and storageKey not shared with another quiz), its rules and the shared scripts in the right order
 """
 import io, json, re, sys
 from pathlib import Path
@@ -155,6 +155,8 @@ def check_quiz(path, errors):
         errors.append("%s: window.BOARD_CONFIG needs appId and storageKey" % name)
     needs_tip = not re.search(r"tipPopup:\s*false", s)     # the tip jar pop-up is on for every quiz unless it opts out
     wanted = ['/assets/board-intro.js"', '/assets/board/board-ui.js"'] + (['/assets/board/tip-popup.js"'] if needs_tip else []) + ['/assets/board/board.js"']
+    if not re.search(r"^  rules: \{", s, re.M) or s.find('/assets/board/rules.js"') == -1 or s.find('/assets/board/rules.js"') > s.find('/assets/board/board-ui.js"'):
+        errors.append("%s: every quiz opens on its rules. Add rules to window.BOARD_CONFIG and load /assets/board/rules.js before board-ui.js" % name)
     order = [s.find(t) for t in wanted]
     if -1 in order or order != sorted(order):
         errors.append("%s: scripts must load in this order: board-intro.js, board-ui.js%s, board.js" % (name, ", tip-popup.js" if needs_tip else ""))

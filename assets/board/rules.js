@@ -1,17 +1,28 @@
 /* The Rules pop-up for the quiz boards: how a turn goes and how scoring works. Styles: the end of /assets/board/board.css.
    It uses the pop-up frame in /assets/board-intro.css.
 
-   A quiz turns it on with rules in window.BOARD_CONFIG, and loads this file before board-ui.js:
+   Every quiz has one (tools/site.py check makes sure). It is the first thing a new game shows, before the teams, the host's
+   phone and the categories. A game already under way when the page opens isn't interrupted.
+
+   A quiz supplies rules in window.BOARD_CONFIG, and loads this file before board-ui.js:
      rules: {
        turn:    ["<b>Pick a square.</b> ...", ...]     the steps, in order (HTML)
        scoring: "<table>...</table>"                   HTML, or a function that returns it
      }
-   Anything with data-rules-open opens it: the Rules link in the header (built by board-ui.js) and the teams pop-up.
+   The engine (board.js) calls:
+     BoardRules.init({ storageKey, onClose })   once
+     BoardRules.due()      true until this game has shown them
+     BoardRules.open() / .isOpen() / .reset()   reset on New game
+   Anything with data-rules-open also opens it: the Rules link in the header (built by board-ui.js) and the teams pop-up.
    While it is open it owns the keyboard, so load it before teams.js and host-phone.js. */
 (function () {
   "use strict";
 
   let root = null, from = null;
+  let hooks = null, seen = false;
+  function save() {
+    try { if (seen) localStorage.setItem(hooks.storageKey, "1"); else localStorage.removeItem(hooks.storageKey); } catch (e) { /* private mode: this visit only */ }
+  }
   const isOpen = () => !!root && root.isConnected;
   const bulbs = () => { if (isOpen() && window.BoardIntro) BoardIntro.layoutBulbs(root.querySelector(".bq-intro__bulbs"), root.querySelector(".bq-intro__pop")); };
 
@@ -36,7 +47,7 @@
   function open(link) {
     if (isOpen()) return;
     if (!root) build();
-    from = link;
+    from = link || null;
     document.body.appendChild(root);
     root.querySelector(".bq-intro__card").scrollTop = 0;
     bulbs();
@@ -45,9 +56,22 @@
 
   function close() {
     root.remove();
-    if (from.closest(".bq-intro")) from.focus({ preventScroll: true });   // back to the pop-up it opened from; otherwise the board gets the keyboard
+    if (!from) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+    else if (from.closest(".bq-intro")) from.focus({ preventScroll: true });   // back to the pop-up it opened from; otherwise the board gets the keyboard
     else from.blur();
+    if (hooks && !seen) { seen = true; save(); hooks.onClose(); }
   }
+
+  window.BoardRules = {
+    init(h) {
+      hooks = h;
+      try { seen = localStorage.getItem(h.storageKey) === "1"; } catch (e) { /* not remembered */ }
+    },
+    due: () => !seen,
+    open: () => open(),
+    isOpen,
+    reset() { seen = false; save(); }
+  };
 
   document.addEventListener("click", e => { const b = e.target.closest("[data-rules-open]"); if (b) open(b); });
   window.addEventListener("resize", bulbs);
