@@ -19,8 +19,9 @@
   "use strict";
 
   const MIN = 2, MAX = 4, NAME_MAX = 16, SCORE_MAX = 99999;
-  const NAMES = ["Team Dabangg", "Team Mogambo", "Gabbar Gang", "Basanti Brigade", "Jhakaas Janta", "Babu Bhaiya & Co",
-    "Rancho's Idiots", "Poo's Posse", "Circuit Squad", "Team Pushpa", "Bade Miyan", "Chote Miyan"];
+  const NAMES = ["The Gupshup Gang", "Filmy Keedas", "Desi Boys", "Maggi Masala", "Patakhas", "Mirchi Gang", "Sharma Ji k Bete",
+    "Maa Qasam", "Paapa ki Pari", "Jhakkas Janta", "Apun log", "Bhidu", "Champak Champs", "Rasna Gang", "Kalesh Gang",
+    "Rancho's Idiots", "Team Bawaal", "Chindi Chor", "Nautanki Gang", "Ullu Ke Patthay", "Biryani Buddies"];   // up to NAME_MAX letters each
 
   const esc = s => String(s).replace(/[&<>"']/g, c =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -37,7 +38,17 @@
   const on = () => mode === "on" && list.length >= MIN;
   const freshId = teams => Math.max(0, ...teams.map(t => t.id), ...list.map(t => t.id)) + 1;
   const freshColor = teams => [0, 1, 2, 3].find(c => !teams.some(t => t.color === c));
-  const freshName = teams => NAMES.find(n => !teams.some(t => t.name === n));
+  // Ready-made names are dealt like cards, so none comes back until the rest have had a go.
+  let deck = [];
+  function dealName(teams) {
+    const free = n => !teams.some(t => t.name === n);
+    if (!deck.some(free)) {
+      deck = NAMES.slice();
+      for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    }
+    return deck.splice(deck.findIndex(free), 1)[0];
+  }
+  const readyMade = t => !t.name.trim() || NAMES.includes(t.name);     // not typed by the host, so Shuffle may change it
   const cleanName = s => String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
   const cleanScore = v => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(-SCORE_MAX, Math.min(SCORE_MAX, n)) : 0; };
   const nextAfter = id => list[(list.findIndex(t => t.id === id) + 1) % list.length].id;
@@ -46,10 +57,14 @@
   // --------------------------------------------------------- who's playing?
   function addTeam() {
     if (draft.length >= MAX) return;
-    draft.push({ id: freshId(draft), name: freshName(draft), color: freshColor(draft), score: 0 });
+    draft.push({ id: freshId(draft), name: dealName(draft), color: freshColor(draft), score: 0 });
   }
 
+  // Nothing to shuffle once the host has typed every name.
+  const paintShuffle = () => { root.querySelector(".tm-shuffle").disabled = !draft.some(readyMade); };
+
   function paintRows(focus) {
+    paintShuffle();
     const playing = hooks.hasProgress() && mode === "on";
     root.querySelector(".tm-rows").innerHTML = draft.map((t, i) => `<div class="tm-row tm-c${t.color}">
         <i class="tm-dot"></i>
@@ -127,7 +142,7 @@
     root.addEventListener("input", e => {
       const t = draft && draft[+e.target.dataset.i];
       if (!t) return;
-      if (e.target.classList.contains("tm-name")) t.name = e.target.value;
+      if (e.target.classList.contains("tm-name")) { t.name = e.target.value; paintShuffle(); }
       if (e.target.classList.contains("tm-score")) t.score = e.target.value;
     });
     root.addEventListener("click", e => {
@@ -143,8 +158,7 @@
         if (gone.id === draftTurn) draftTurn = draft[i % draft.length].id;
         paintRows(".tm-go");
       } else if (b.classList.contains("tm-shuffle")) {
-        const pool = NAMES.slice();
-        draft.forEach(t => { t.name = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; });
+        draft.forEach(t => { if (readyMade(t)) t.name = dealName(draft); });
         paintRows(".tm-shuffle");
       }
     });
