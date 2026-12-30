@@ -101,7 +101,7 @@ in each hidden photo.
 | **Lost in Translation** | A song's gist in plain English. Name the song (the film is a bonus). |
 | **Frame Freeze** | A still with no faces and no text. Name the film. |
 | **Scrambled Sitaare** | Unscramble the letters. Name the actor. |
-| **Chori Ka Maal** | A Bollywood film. Name the Hollywood film it's based on. |
+| **Chori Ka Maal** | A Hollywood film. Name the Bollywood film based on it. |
 
 ### Board Three
 

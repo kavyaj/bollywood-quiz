@@ -18,7 +18,7 @@
    3. Optional, in QUIZ.meta (or on a single board, to override):
         "intro": { "sub": "Five categories, 10 to 50 points each.",     // line under the title
                    "rule": "Every square: act it out. No talking.",    // a rule that applies to the whole quiz
-                   "title": "What's on this board", "button": "Let's play" }
+                   "title": "What's on this board", "button": "Got it" }
       No "sub"? One is made from the category and points count.
    4. In the engine script (three one-liners):
         BoardIntro.init({ quiz: QUIZ, storageKey: STORAGE_KEY + ":intro-seen",
@@ -65,7 +65,7 @@
       title: intro.title || "What's on this board",
       sub: sub,
       rule: intro.rule || "",
-      button: intro.button || "Let’s play",
+      button: intro.button || "Got it",
       rows: board.columns.map(function (c) {
         if (!c.blurb && !c.instruction && window.console) console.warn("BoardIntro: category \"" + c.title + "\" has no blurb or instruction.");
         return { name: c.title, text: c.blurb || c.instruction || "" };
