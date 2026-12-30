@@ -21,8 +21,8 @@ ready.
 - **One host.** The host holds the keyboard, reads the questions and decides
   who's right. The host can play along but can't win.
 - **A buzzer.** Any free buzzer app that shows who buzzed first works. We used https://www.multibuzz.app/ for our session.
-- **Paper and a pen for scores.** The quiz shows questions and answers. It
-  doesn't keep score.
+- **Two to four teams.** Type in the names and the quiz keeps score. The host
+  taps the team that buzzed, then Right or Wrong.
 
 Press **F11** to go fullscreen before you start.
 
@@ -72,7 +72,8 @@ To judge a guess, the host needs the right answer before the room sees it. The
 answer sheet lists every answer by board, category and points, plus the person
 in each hidden photo.
 
-1. On your phone, go to **Answer sheet** at the top right of the quiz board.
+1. Scan the QR code that shows when the game starts. It's also under
+   **Host's phone** on the quiz board.
 2. When a player answers, find the square on the sheet and check their guess.
    Then reveal the answer on the TV.
 3. Keep it off the big screen, or everyone sees the answers. You can also print
@@ -100,7 +101,7 @@ in each hidden photo.
 | **Lost in Translation** | A song's gist in plain English. Name the song (the film is a bonus). |
 | **Frame Freeze** | A still with no faces and no text. Name the film. |
 | **Scrambled Sitaare** | Unscramble the letters. Name the actor. |
-| **Chori Ka Maal** | A Bollywood film. Name the Hollywood film it's based on. |
+| **Chori Ka Maal** | A Hollywood film. Name the Bollywood film inspired by it. |
 
 ### Board Three
 
@@ -116,8 +117,8 @@ in each hidden photo.
 
 ## Host keys
 
-Press **H** at any time to see these keys on screen. You can also use the
-mouse: click a square to open it, then use the on-screen buttons.
+Press **H** (or click **Controls**) at any time to see these keys on screen.
+You can also use the mouse: click a square to open it, then use the on-screen buttons.
 
 ### On the board
 

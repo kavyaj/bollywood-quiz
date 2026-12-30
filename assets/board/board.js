@@ -7,6 +7,10 @@
      board-ui.js          builds the header, help screen, new-game prompt, toast and tip line from the settings
      tip-popup.js         the tip jar pop-up (with QR) shown after each finished board, for every quiz automatically
      board.js             this file: the game itself
+     teams.js/.css        optional teams, turns and scores, switched on with teams: true in BOARD_CONFIG
+     buzzer.js/.css       optional buzz-in scoring on top of teams, switched on with buzzer: true in BOARD_CONFIG
+     rules.js             the Rules pop-up, the first thing every new game shows; the quiz supplies rules in BOARD_CONFIG
+     host-phone.js        optional QR pop-up for the host's phone, switched on with host in BOARD_CONFIG
      charades.js/.css     optional plug-in for charade squares (any other special square type is a plug-in too)
      ../board-intro.js    the first-open category pop-up
 
@@ -17,14 +21,19 @@
    3. window.BOARD_CONFIG, in the script after the data. Use a different appId and storageKey for each quiz, since they
       keep one quiz's saved game apart from another's:
         appId, storageKey         required
+        rules                     required: { turn, scoring } for the Rules pop-up; see /assets/board/rules.js
         downloadPrefix, answerLabel   optional (defaults "quiz-session" and "Answer")
+        teams (optional)          true adds teams, turns and scores: load teams.css and teams.js too
+        buzzer (optional)         true lets any team answer, with the host marking right or wrong: load buzzer.css and buzzer.js too
+        nextQuiz (optional)       { href, label }: the quiz to offer when every board is finished
+        host (optional)           { href, label, qr, text }, the answers page the host opens on a phone, shown as a QR code at the start: load host-phone.js too
         answersLink, tipRef, resetNote, help   the quiz's own wording on the screens; see /assets/board/board-ui.js
         tipRef (optional; defaults to appId), tipPopup (false turns the tip pop-up off, or an object to reword it): see /assets/board/tip-popup.js
    4. The help screen shell (#help) holds #help-content, a folded list of the other quizzes and the two copyright lines:
       leave them. Add the quiz to tools/site-pages.json and sitemap.xml, then run
       python tools/site.py sync   and   python tools/site.py check
    5. If the quiz uses charade squares, keep the charades.css link and charades.js script; if not, delete them.
-   The scripts must load in this order, at the end of the body: board-intro.js, [plug-ins], board-ui.js, tip-popup.js, board.js.
+   The scripts must load in this order, at the end of the body: board-intro.js, rules.js, [teams.js], [buzzer.js], [host-phone.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
    Square types built in: emoji, text, longText, list, clueChain, audio, image. */
 (() => {
   "use strict";
@@ -35,6 +44,19 @@
   if (!CFG.tipRef) CFG.tipRef = CFG.appId;   // tags the Ko-fi links; every quiz gets the tip jar without extra set-up
   // The tip jar pop-up (/assets/board/tip-popup.js) is optional: a quiz page without it simply has none.
   const Tip = window.BoardTip || { init() {}, schedule() {}, reset() {} };
+  // The Rules pop-up (/assets/board/rules.js), which opens every new game.
+  const Rules = CFG.rules ? window.BoardRules : null;
+  if (!Rules) throw new Error("board.js: every quiz needs rules in BOARD_CONFIG, and /assets/board/rules.js loaded before this file.");
+  // Teams and scores (/assets/board/teams.js): only for a quiz that sets teams: true.
+  const Teams = CFG.teams ? window.BoardTeams : null;
+  if (CFG.teams && !Teams) throw new Error("board.js: teams is on, so load /assets/board/teams.js before it.");
+  // Buzz-in scoring (/assets/board/buzzer.js): only for a quiz that sets buzzer: true.
+  const Buzz = CFG.buzzer ? window.BoardBuzzer : null;
+  if (CFG.buzzer && !(Buzz && Teams)) throw new Error("board.js: buzzer is on, so set teams: true and load /assets/board/teams.js and buzzer.js before it.");
+  const buzzing = () => !!Buzz && Teams.on();
+  // The host's phone page and its QR code (/assets/board/host-phone.js): only for a quiz that sets host.
+  const Host = CFG.host ? window.BoardHost : null;
+  if (CFG.host && !Host) throw new Error("board.js: host is set, so load /assets/board/host-phone.js before it.");
   // Plug-ins for special square types, registered by their own scripts (see charades.js).
   const plugins = {};
   (window.BOARD_PLUGINS || []).forEach(p => { plugins[p.promptType] = p; });
@@ -130,7 +152,8 @@
       answered: Object.fromEntries(QUIZ.boards.map(b => [b.id, [...state.answered[b.id]]])),
       history: state.history,
       cursor: state.cursor,
-      shuffles
+      shuffles,
+      ...(Teams ? { teams: Teams.snapshot() } : {})
     };
   }
 
@@ -140,10 +163,13 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
       storageOk = true;
     } catch (err) {
-      if (storageOk) toast("Autosave isn't available in this browser. Use <kbd>S</kbd> to save backups.", 6000);
+      if (storageOk) toast("Autosave isn't available in this browser. Save backups under Controls.", 6000);
       storageOk = false;
     }
   }
+
+  const validTurn = t => !!(Teams && t && Number.isInteger(t.team) && Array.isArray(t.deltas) &&
+    t.deltas.every(d => Array.isArray(d) && Number.isInteger(d[0]) && Number.isInteger(d[1])));
 
   // Returns a cleaned session, or null if the data isn't a usable session.
   function parseSession(raw) {
@@ -156,8 +182,8 @@
     });
     const history = (Array.isArray(raw.history) ? raw.history : [])
       .filter(h => h && ids[h.board] && Array.isArray(h.ids))
-      .map(h => ({ board: h.board, ids: h.ids.filter(id => ids[h.board].has(id)) }))
-      .filter(h => h.ids.length);
+      .map(h => ({ board: h.board, ids: h.ids.filter(id => ids[h.board].has(id)), ...(validTurn(h.turn) ? { turn: h.turn } : {}) }))
+      .filter(h => h.ids.length || h.turn);
     const cursor = {};
     QUIZ.boards.forEach(b => {
       const c = raw.cursor && raw.cursor[b.id];
@@ -170,7 +196,8 @@
       activeBoard: boardById(raw.activeBoard) ? raw.activeBoard : 1,
       answered, history, cursor,
       shuffles: raw.shuffles && typeof raw.shuffles === "object" ? raw.shuffles : {},
-      savedAt: raw.savedAt
+      savedAt: raw.savedAt,
+      teams: raw.teams
     };
   }
 
@@ -180,6 +207,7 @@
     state.history = session.history;
     state.cursor = session.cursor;
     assignShuffles(session.shuffles);
+    if (Teams) Teams.restore(session.teams);
   }
 
   function loadStoredSession() {
@@ -216,6 +244,7 @@
       const session = parseSession(JSON.parse(text));
       if (!session) throw new Error("not a quiz session");
       applySession(session);
+      if (Teams && Teams.needsSetup()) Teams.open();   // a backup from before teams
       persist();
       renderBoard();
       toast(`Loaded ${esc(file.name)}: ${liftedTotal()} squares lifted`);
@@ -225,17 +254,28 @@
   function startNewGame() {
     clearNudge();
     if (window.BoardIntro) BoardIntro.reset();
+    if (Host) Host.reset();
+    if (Buzz) Buzz.reset();
     Tip.reset();
     state.activeBoard = 1;
     state.answered = { 1: new Set(), 2: new Set(), 3: new Set() };
     state.history = [];
     state.cursor = { 1: { col: 0, row: 0 }, 2: { col: 0, row: 0 }, 3: { col: 0, row: 0 } };
     assignShuffles();
+    if (Teams) Teams.newGame();
+    Rules.reset();
     persist();
+    openGame();
     renderBoard();
     track("new-game");
     gameStartTracked = false; // the first square of the new game counts as a new game-start
     toast("New game. All boards reset.");
+  }
+
+  // What a new game shows, in order: the rules, then the teams. The host's phone and the categories follow from renderBoard().
+  function openGame() {
+    if (Rules.due() && !liftedTotal()) Rules.open();
+    else if (Teams && Teams.needsSetup()) Teams.open();
   }
 
   let toastTimer = null;
@@ -337,7 +377,15 @@
       ring.style.gridColumn = cur.col + 1;
       ring.style.transitionDelay = onHole && opts.ringDelay ? opts.ringDelay + "ms" : "0ms";
       ring.classList.toggle("show", onHole);
+      if (Teams) {
+        const guessing = Buzz && board.id === state.activeBoard && Buzz.offer();     // the photo guess comes before the standings cover it
+        const next = nextUnfinished(board.id);
+        Teams.standings($(".grid-wrap", root), answered.size === ROWS * COLS && !opts.hold && !guessing,
+          next == null ? null : { id: next, label: NAMES[next] || "Board " + next });
+      }
     });
+    if (Teams) Teams.render(liftedTotal() === QUIZ.boards.length * ROWS * COLS);
+    if (Buzz) Buzz.strip();
 
     document.querySelectorAll(".board-tab").forEach(t => {
       const id = +t.dataset.board, size = state.answered[id] ? state.answered[id].size : 0;
@@ -349,6 +397,7 @@
     });
     $("#readout").textContent = `${state.answered[state.activeBoard].size} / ${ROWS * COLS} lifted`;
     $("#end-tip").hidden = liftedTotal() < QUIZ.boards.length * ROWS * COLS;
+    if (Host) Host.boardShown();                       // before the categories, which wait while it is open
     if (window.BoardIntro) BoardIntro.boardShown();
   }
 
@@ -457,6 +506,7 @@
           <div class="q-cat display">${esc(column.title)}</div>
           <div class="q-pts display outlined">${cell.points}</div>
           ${steps}
+          ${Teams && Teams.on() && !Buzz ? `<div class="q-team display">${Teams.chip(Teams.current())}</div>` : ""}
           <div class="q-close" title="Back to board (Backspace)">✕</div>
         </header>
         ${column.instruction ? `<div class="q-instruction">${esc(column.instruction)}</div>` : ""}
@@ -474,6 +524,7 @@
     qv.hidden = false;
     const { cell } = currentCell();
     qv.classList.toggle("show-answer", state.view === "answer");
+    if (buzzing()) Buzz.paint($(".q-actions", qv));
     const action = $(".q-action", qv);
     if (action) action.textContent = actionLabel(cell);
 
@@ -535,7 +586,7 @@
   // Chrome refused to start playback without a key press or click.
   function showAudioBlocked() {
     const ui = $(".audio-state", qv);
-    if (ui) ui.innerHTML = '<span class="idle-label">Press <kbd>R</kbd> to play</span>';
+    if (ui) ui.innerHTML = '<span class="idle-label">Press the play button</span>';
   }
 
   // Plays the whole clip; it stops by itself at the end.
@@ -573,8 +624,11 @@
     track((pl && pl.openEvent) || "square-open", { board: board.id, category: column.title, points: cell.points });
     state.clueStep = 0;
     state.view = "question";
+    $("#toast").classList.remove("show");          // it would sit on the square's buttons
     if (pl && pl.open) pl.open(cell);
+    if (Buzz) Buzz.open();
     buildQuestion();
+    if (pl && pl.built) pl.built();
     renderBoard();
     renderQuestion();
     if (cell.promptType === "audio") playClip();
@@ -590,16 +644,58 @@
         renderQuestion({ newClue: true });
         return;
       }
-      state.view = "answer";
-      renderQuestion();
+      reveal();
     } else if (state.view === "answer") {
       closeQuestion(true);
     }
   }
 
+  // Show the answer. If the square scored (a plug-in's turn() hook), the points and the lifted tile are saved now,
+  // so closing the page on the result screen can't lose them. The tile itself lifts when the board comes back.
+  function reveal() {
+    const pl = curPlugin(), turn = buzzing() ? Buzz.turn() : Teams && Teams.on() && pl && pl.turn ? pl.turn() : null;
+    state.view = "answer";
+    if (turn) {
+      const cur = state.current, { column, cell } = currentCell(), id = cellId(column, cell);
+      const already = state.answered[cur.board].has(id);        // a lifted square played again
+      state.answered[cur.board].add(id);
+      state.history.push({ board: cur.board, ids: already ? [] : [id], turn });
+      cur.scored = { lifts: !already };
+      Teams.record(turn);
+      Teams.render();
+      persist();
+    }
+    renderQuestion();
+  }
+
+  // Points given away from an open square (a photo guess).
+  function addTurn(boardId, turn) {
+    state.history.push({ board: boardId, ids: [], turn });
+    Teams.record(turn);
+    persist();
+    renderBoard();
+  }
+
+  // Take back the turn on the result screen: points, tile and whose go it is.
+  function unscore() {
+    if (!state.current || !state.current.scored) return;
+    state.current.scored = null;
+    takeBack(state.history.pop());
+    persist();
+  }
+  function takeBack(entry) {
+    entry.ids.forEach(id => state.answered[entry.board].delete(id));
+    if (entry.turn && Teams) { Teams.revert(entry.turn); Teams.render(); }
+  }
+
   function stepBack() {
     if (state.view === "answer") {
+      unscore();
       state.view = "question";
+      if (curPlugin() && curPlugin().unreveal) curPlugin().unreveal();
+      if (buzzing()) Buzz.unreveal();
+      renderQuestion();
+    } else if (state.view === "question" && buzzing() && Buzz.back()) {
       renderQuestion();
     } else if (state.view === "question" && curPlugin() && curPlugin().back && curPlugin().back()) {
       renderQuestion();
@@ -608,6 +704,8 @@
       renderQuestion();
     }
   }
+
+  function undoResult() { unscore(); closeQuestion(false); }
 
   function closeQuestion(mark) {
     stopAudio();
@@ -619,11 +717,13 @@
     state.view = "board";
     state.current = null;
     state.clueStep = 0;
-    const lifting = mark && !state.answered[cur.board].has(id);
+    const lifting = cur.scored ? cur.scored.lifts : mark && !state.answered[cur.board].has(id);
     if (lifting) {
-      // Record and save straight away; only the animation waits.
-      state.answered[cur.board].add(id);
-      state.history.push({ board: cur.board, ids: [id] });
+      // Record and save straight away; only the animation waits. (A scored square was recorded when its result showed.)
+      if (!cur.scored) {
+        state.answered[cur.board].add(id);
+        state.history.push({ board: cur.board, ids: [id] });
+      }
       if (state.answered[cur.board].size === ROWS * COLS) {
         track("board-finished", { board: cur.board, via: "play" });
         nudgeNextBoard(cur.board, 1800);
@@ -667,17 +767,20 @@
     if (!entry) return;
     clearNudge();
     state.activeBoard = entry.board;
-    entry.ids.forEach(id => state.answered[entry.board].delete(id));
+    takeBack(entry);
     persist();
     renderBoard();
   }
 
+  function nextUnfinished(fromId) {
+    const ids = QUIZ.boards.map(b => b.id);
+    const start = ids.indexOf(fromId);
+    return [...ids.slice(start + 1), ...ids.slice(0, start)].find(id => state.answered[id].size < ROWS * COLS);
+  }
+
   // After a board is finished, point the host at the next unfinished one.
   function nudgeNextBoard(doneId, waitMs) {
-    const ids = QUIZ.boards.map(b => b.id);
-    const start = ids.indexOf(doneId);
-    const next = [...ids.slice(start + 1), ...ids.slice(0, start)]
-      .find(id => state.answered[id].size < ROWS * COLS);
+    const next = nextUnfinished(doneId);
     if (next == null) return;
     clearNudge();
     nudgeTimer = setTimeout(() => {
@@ -685,7 +788,8 @@
       if (state.view !== "board" || state.activeBoard !== doneId || state.answered[doneId].size < ROWS * COLS) return;
       nudgeBoard = next;
       renderBoard();
-      toast(`${NAMES[doneId] || "Board " + doneId} done! Next up: <b>${NAMES[next] || "Board " + next}</b>. Press <kbd>${next}</kbd> or click its tab.`, 6000);
+      if (Teams && Teams.on()) return;          // the standings already have a button for the next board
+      toast(`${NAMES[doneId] || "Board " + doneId} done! Next up: <b>${NAMES[next] || "Board " + next}</b>. Choose its tab to carry on.`, 6000);
     }, waitMs);
   }
 
@@ -714,6 +818,11 @@
   function toggleHelp(force) {
     state.help = typeof force === "boolean" ? force : !state.help;
     $("#help").hidden = !state.help;
+    if (state.help) {
+      $("#help .help-card").scrollTop = 0;
+      // Undo, backups and lifting belong to the board, not to an open square.
+      document.querySelectorAll("[data-menu]").forEach(b => { b.disabled = state.view !== "board" || (b.dataset.menu === "undo" && !state.history.length); });
+    }
   }
 
   // ---------------------------------------------------------- keyboard
@@ -776,14 +885,21 @@
       if (e.code === "KeyU") { e.preventDefault(); undo(); }
       else if (e.code === "KeyS" && !e.shiftKey) { e.preventDefault(); saveBackup(); }
       else if (e.code === "KeyL" && !e.shiftKey) { e.preventDefault(); fileInput.click(); }
+      else if (e.code === "KeyT" && Teams) { e.preventDefault(); Teams.open(); }
       else if (e.code === "KeyN" && e.shiftKey) { e.preventDefault(); toggleConfirm(true); }
       return;
     }
 
     // question / answer
     if (e.ctrlKey) return;
+    if (state.view === "answer" && state.current.scored && e.code === "KeyU") {
+      e.preventDefault();
+      if (!e.repeat) undoResult();
+      return;
+    }
     const pl = state.view === "question" ? curPlugin() : undefined;
     if (pl && pl.key && pl.key(e)) return;
+    if (state.view === "question" && buzzing() && Buzz.key(e)) return;
     switch (key) {
       case " ":
       case "Enter":
@@ -815,15 +931,33 @@
     if (e.target.closest(".q-action")) advance();
   });
   // Keep focus off the end-of-quiz link too, so Space/Enter keep driving the board.
-  const tipLink = $("#end-tip a");
-  if (tipLink) tipLink.addEventListener("mousedown", e => e.preventDefault());
+  $("#end-tip").addEventListener("mousedown", e => e.preventDefault());
+  if (Teams) {
+    $("#boards").addEventListener("click", e => { const b = e.target.closest("[data-next-board]"); if (b) { b.blur(); switchBoard(+b.dataset.nextBoard); } });
+    const link = $("[data-teams-open]");
+    link.addEventListener("mousedown", e => e.preventDefault());
+    link.addEventListener("click", () => { if (state.view === "board") Teams.open(); });
+  }
   document.querySelectorAll(".board-tab").forEach(t => {
     // Keep focus off the tab, so Space/Enter afterwards still open a square instead of re-clicking it.
     t.addEventListener("mousedown", e => e.preventDefault());
     t.addEventListener("click", () => { if (state.view === "board") switchBoard(+t.dataset.board); });
   });
+  const MENU = { new: () => toggleConfirm(true), undo, save: saveBackup, load: () => fileInput.click(), lift: liftAll };
+  const menuLink = $("[data-menu-open]");
+  menuLink.addEventListener("mousedown", e => e.preventDefault());
+  menuLink.addEventListener("click", () => toggleHelp(true));
+  $("#help").addEventListener("click", e => {
+    const b = e.target.closest("[data-menu]");
+    if (b) { b.blur(); toggleHelp(false); MENU[b.dataset.menu](); }
+  });
   $("#help").addEventListener("click", e => { if (!e.target.closest(".help-more")) toggleHelp(false); });   // a click on the folded quiz list is not "dismiss"
-  $("#confirm").addEventListener("click", () => toggleConfirm(false));
+  $("#confirm").addEventListener("click", e => {
+    const b = e.target.closest("[data-confirm]");
+    if (b) b.blur();
+    toggleConfirm(false);
+    if (b && b.dataset.confirm === "yes") startNewGame();
+  });
 
   window.addEventListener("resize", fitQuestion);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQuestion);
@@ -835,18 +969,41 @@
     // Keep the SEO <title> from the HTML head; only fall back if it's missing.
     if (!document.title) document.title = `${QUIZ.meta.title || "Quiz"} · ${QUIZ.meta.subtitle || ""}`;
   }
-  Object.values(plugins).forEach(p => { if (p.init) p.init({ $, esc, track, state, qv, quiz: QUIZ, currentCell, fitQuestion, renderQuestion }); });
+  Object.values(plugins).forEach(p => { if (p.init) p.init({ $, esc, track, state, qv, quiz: QUIZ, currentCell, fitQuestion, renderQuestion,
+    config: CFG, teams: Teams, host: Host, reveal, toBoard: () => closeQuestion(true), undoResult }); });
+
+  if (Teams) Teams.init({
+    track, picks: !!Buzz, nextQuiz: CFG.nextQuiz,
+    hasProgress: () => liftedTotal() > 0,
+    onChange: () => { persist(); renderBoard(); }
+  });
+
+  if (Buzz) Buzz.init({ quiz: QUIZ, state, qv, esc, toast, teams: Teams, currentCell, reveal, advance, renderQuestion, renderBoard, undoResult, addTurn,
+    toBoard: () => closeQuestion(true),
+    moreClues: () => { const { cell } = currentCell(); return cell.promptType === "clueChain" && state.clueStep < cell.prompt.length - 1; } });
+
+  const boardFree = () => state.view === "board" && !state.help && !confirmOpen && !Rules.isOpen() && !(Teams && Teams.isOpen());
+  if (Host) Host.init({
+    config: CFG, track,
+    storageKey: STORAGE_KEY + ":host",
+    isBoardView: boardFree,
+    hasProgress: () => liftedTotal() > 0,
+    onChange: () => renderBoard()
+  });
 
   const restored = loadStoredSession();
   if (restored) applySession(restored);
   else assignShuffles();
+
+  Rules.init({ storageKey: STORAGE_KEY + ":rules-seen", onClose: () => { openGame(); renderBoard(); } });
+  openGame();
 
   // Category explainer pop-up (/assets/board-intro.js). Set-up notes are at the top of that file.
   if (window.BoardIntro) BoardIntro.init({
     quiz: QUIZ,
     storageKey: STORAGE_KEY + ":intro-seen",
     getBoardId: () => state.activeBoard,
-    isBoardView: () => state.view === "board" && !state.help && !confirmOpen,
+    isBoardView: () => boardFree() && !(Host && Host.isOpen()),
     hasProgress: id => state.answered[id].size > 0,
   });
 
@@ -854,7 +1011,7 @@
     boardName: id => NAMES[id] || "Board " + id,
     boardDone: id => state.answered[id].size === ROWS * COLS,
     allDone: () => liftedTotal() === QUIZ.boards.length * ROWS * COLS,
-    idle: () => state.view === "board" && !state.help && !confirmOpen && !document.querySelector(".bq-intro:not(.bq-tip):not([hidden])"),
+    idle: () => boardFree() && !(Buzz && Buzz.offer()) && !document.querySelector(".bq-intro:not(.bq-tip):not([hidden])"),
     track
   });
 
@@ -865,6 +1022,6 @@
   if (restored && liftedTotal() > 0) {
     const when = restored.savedAt ? new Date(restored.savedAt)
       .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-    toast(`Picked up where you left off${when ? ` (saved ${when})` : ""}: ${liftedTotal()} squares lifted. <kbd>Shift</kbd>+<kbd>N</kbd> for a new game.`, 7000);
+    toast(`Picked up where you left off${when ? ` (saved ${when})` : ""}: ${liftedTotal()} squares lifted. New game is under Controls.`, 7000);
   }
 })();

@@ -1,7 +1,7 @@
 /* Styles for the charades plug-in (/assets/board/charades.js). Load after board.css. */
 
 /* ============================================================
-   Charade square: hold to peek, then a 60-second clock
+   Charade square: the actor gets the title, then a 60-second clock, then (with teams) a steal and the result
    ============================================================ */
 .ch { width: 100%; display: flex; flex-direction: column; align-items: center; gap: calc(var(--fit) * 2.6vh); text-align: center; }
 .ch-eyes { font-size: calc(var(--fit) * min(4.2vw, 7.2vh)); line-height: 1.1; text-wrap: balance; }
@@ -23,18 +23,80 @@
 }
 .ch.peeking .ch-hold { transform: translateY(.1em); box-shadow: 0 .04em 0 var(--maroon); background: var(--saffron-dk); }
 .ch-hint { font-size: max(14px, calc(var(--fit) * min(1.7vw, 2.9vh))); font-weight: 600; opacity: .75; }
-.ch-clock { display: none; flex-direction: column; align-items: center; gap: calc(var(--fit) * 2vh); width: 100%; }
-.ch-words { background: var(--green); color: var(--cream); border: 3px solid var(--maroon); border-radius: 999px; padding: .15em 1em; font-size: calc(var(--fit) * min(2.6vw, 4.4vh)); letter-spacing: .06em; }
-.ch-time { font-size: calc(var(--fit) * min(20vw, 34vh)); line-height: 1; font-variant-numeric: tabular-nums; }
-.ch-bar { width: min(60vw, 100%); height: 2.2vh; border: 3px solid var(--maroon); border-radius: 999px; background: #FFF8EC; overflow: hidden; }
-.ch-bar i { display: block; height: 100%; width: calc(var(--p, 1) * 100%); background: var(--pink); transition: width 1s linear; }
+.ch-peek, .ch-clock, .ch-steal, .ch-result { display: none; flex-direction: column; align-items: center; gap: calc(var(--fit) * 2.4vh); width: 100%; }
+.ch[data-phase="peek"] .ch-peek, .ch[data-phase="ready"] .ch-clock, .ch[data-phase="act"] .ch-clock, .ch[data-phase="steal"] .ch-steal, .ch[data-phase="result"] .ch-result { display: flex; }
+
+.ch-link { appearance: none; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; opacity: .75; font: 600 max(13px, calc(var(--fit) * min(1.4vw, 2.4vh)))/1.4 var(--sans); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Scoring */
+.ch-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vw; margin-top: calc(var(--fit) * 2vh); }
+.ch-btn {
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: .5em; line-height: 1.3; padding: .35em 1.1em;
+  font-size: calc(var(--fit) * min(2.3vw, 4vh)); color: var(--maroon); background: var(--gold);
+  border: 4px solid var(--maroon); border-radius: .7em; box-shadow: 0 .16em 0 var(--maroon);
+}
+.ch-btn.quiet { background: var(--cream); }
+.ch-btn:hover { background: #FFDB70; }
+.ch-btn.quiet:hover { background: #FFF8EC; }
+.ch-btn:active { transform: translateY(.1em); box-shadow: 0 .05em 0 var(--maroon); }
+.ch-btn kbd { font-size: .6em; }
+.ch-small { font-size: calc(var(--fit) * min(2vw, 3.5vh)); font-weight: 600; }
+.ch-missed { font-size: calc(var(--fit) * min(3.8vw, 6.6vh)); line-height: 1.1; color: var(--pink-dark); }
+.ch-ask { font-size: calc(var(--fit) * min(5vw, 8.6vh)); line-height: 1.1; }
+.ch-steal-time { font-size: calc(var(--fit) * min(7vw, 12vh)); line-height: 1; font-variant-numeric: tabular-nums; }
+.ch.steal-over .ch-steal-time { font-size: calc(var(--fit) * min(3.4vw, 5.8vh)); color: var(--pink-dark); }
+.ch-was { font-size: calc(var(--fit) * min(6.4vw, 11vh)); line-height: 1.1; text-wrap: balance; }
+.ch-deltas { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vw; font-size: calc(var(--fit) * min(2.8vw, 4.8vh)); }
+.ch-delta { display: inline-flex; align-items: center; gap: .5em; padding: .15em .8em; border: 4px solid var(--maroon); border-radius: .6em; background: var(--cream); }
+.ch-delta.up { background: var(--gold); }
+/* These screens have their own buttons, title and points */
+.ch-ready .q-actions, .ch-scored .q-actions, .ch-scored .q-answer { display: none; }
+/* The clock: a filled circle that empties clockwise from the top */
+.ch-dial { position: relative; width: calc(var(--fit) * min(30vw, 50vh)); aspect-ratio: 1; display: grid; place-items: center; }
+.ch-pie { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ch-pie circle { fill: none; }
+.ch-pie .ch-face { fill: #FFF8EC; }
+.ch-pie .ch-left {
+  stroke: var(--pink); stroke-width: 47; stroke-dasharray: 1.01 1.01; stroke-dashoffset: calc(1.01 * (var(--p, 1) - 1));   /* a touch over 1, so a full circle has no seam */
+  transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 1s linear, stroke .3s;
+}
+.ch-pie .ch-rim { stroke: var(--maroon); stroke-width: 3.5; }
+.ch.low .ch-left { stroke: var(--saffron); }
+.ch:not([data-phase="act"]) .ch-left, .ch.paused .ch-left { transition: none; }
+.ch-time { position: relative; font-size: calc(var(--fit) * min(14vw, 23vh)); line-height: 1; font-variant-numeric: tabular-nums; }
+.ch-when-ready, .ch-when-act { display: none; }
+.ch[data-phase="ready"] .ch-when-ready, .ch[data-phase="act"] .ch-when-act { display: flex; }
+.ch[data-phase="ready"] .ch-msg { color: inherit; }
 .ch-msg { min-height: 1.3em; font-size: calc(var(--fit) * min(2.6vw, 4.4vh)); line-height: 1.2; color: var(--pink-dark); text-wrap: balance; }
-.ch[data-phase="act"] .ch-eyes, .ch[data-phase="act"] .ch-card, .ch[data-phase="act"] .ch-hold, .ch[data-phase="act"] .ch-hint { display: none; }
-.ch[data-phase="act"] .ch-clock { display: flex; }
-.ch.low .ch-time { color: var(--gold); animation: ch-pulse 1s ease-in-out infinite; }
-.ch.low .ch-bar i { background: var(--pink-dark); }
+.ch.low .ch-time { animation: ch-pulse 1s ease-in-out infinite; }
 .ch.over .ch-time { animation: none; }
 .ch.paused .ch-time { opacity: .45; }
 .show-answer .ch-msg { visibility: hidden; }
 @keyframes ch-pulse { 50% { transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .ch.low .ch-time { animation: none; } .ch-bar i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ch.low .ch-time { animation: none; } .ch-left { transition: none; } }
+
+
+/* Phones held upright: the TV sizes above go by the width, which makes them tiny here */
+@media (max-width: 700px) {
+  .ch-dial { width: calc(var(--fit) * min(70vw, 40vh)); }
+  .ch-time { font-size: calc(var(--fit) * min(32vw, 18vh)); }
+  .ch-msg { font-size: calc(var(--fit) * 21px); }
+  .ch-btns { gap: 12px; padding-bottom: 6px; }
+  .ch-btn { font-size: calc(var(--fit) * 20px); border-width: 3px; min-height: 46px; }
+  .ch-small { font-size: calc(var(--fit) * 17px); }
+  .ch-missed { font-size: calc(var(--fit) * 25px); }
+  .ch-ask { font-size: calc(var(--fit) * 32px); }
+  .ch-steal-time { font-size: calc(var(--fit) * 58px); }
+  .ch.steal-over .ch-steal-time { font-size: calc(var(--fit) * 28px); }
+  .ch-was { font-size: calc(var(--fit) * 40px); }
+  .ch-deltas { gap: 10px; font-size: calc(var(--fit) * 21px); }
+  .ch-delta { border-width: 3px; }
+  .ch-link { font-size: 15px; padding: 8px 0; }
+  .ch-eyes { font-size: calc(var(--fit) * 27px); }
+  .ch-card { width: 100%; }
+  .ch-title { font-size: calc(var(--fit) * 36px); }
+  .ch-cover { font-size: calc(var(--fit) * 56px); }
+  .ch-hold { font-size: calc(var(--fit) * 24px); }
+  .ch-hint { font-size: 15px; }
+}
+@media (hover: none) and (pointer: coarse) { .ch-btn kbd, .ch-keys { display: none; } }   /* no keyboard to press them on */
