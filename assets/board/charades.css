@@ -75,17 +75,6 @@
 @keyframes ch-pulse { 50% { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .ch.low .ch-time { animation: none; } .ch-left { transition: none; } }
 
-/* "Host, grab your phone" (/assets/board/host-phone.js) */
-.hp-pop .bq-intro__pop { width: min(94vw, calc(var(--u) * 56)); }
-.hp-cols { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--u) * 2.4); }
-.hp-cols .bq-intro__title { font-size: calc(var(--u) * 3); }
-.hp-cols .bq-intro__sub { margin-top: calc(var(--u) * .8); font-size: calc(var(--u) * 1.35); }
-.hp-qr { margin: 0; text-align: center; font-weight: 700; font-size: calc(var(--u) * 1.05); }
-.hp-qr img { display: block; width: calc(var(--u) * 17); aspect-ratio: 1; margin: 0 auto calc(var(--u) * .6); border: 3px solid var(--maroon); border-radius: calc(var(--u) * 1.1); background: #fff; }
-.hp-qr a { color: inherit; }
-.hp-peek { appearance: none; background: none; border: 0; padding: 0; margin-left: auto; color: var(--maroon); opacity: .8; font: 600 calc(var(--u) * 1.05)/1.4 var(--sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.hp-pop button:focus-visible { outline: 3px solid var(--maroon); outline-offset: 2px; }
-@media (max-width: 700px) { .hp-cols { grid-template-columns: 1fr; } }
 
 /* Phones held upright: the TV sizes above go by the width, which makes them tiny here */
 @media (max-width: 700px) {

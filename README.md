@@ -72,7 +72,8 @@ To judge a guess, the host needs the right answer before the room sees it. The
 answer sheet lists every answer by board, category and points, plus the person
 in each hidden photo.
 
-1. On your phone, go to **Answer sheet** at the top right of the quiz board.
+1. Scan the QR code that shows when the game starts. It's also under
+   **Host's phone** on the quiz board.
 2. When a player answers, find the square on the sheet and check their guess.
    Then reveal the answer on the TV.
 3. Keep it off the big screen, or everyone sees the answers. You can also print

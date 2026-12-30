@@ -26,7 +26,7 @@
         buzzer (optional)         true lets any team answer, with the host marking right or wrong: load buzzer.css and buzzer.js too
         rules (optional)          the Rules pop-up: load rules.js too
         nextQuiz (optional)       { href, label }: the quiz to offer when every board is finished
-        host (optional)           for charades: { href, label, qr }, the page the host opens on a phone to show the actor the title: load host-phone.js too
+        host (optional)           { href, label, qr, text }, the answers page the host opens on a phone, shown as a QR code at the start: load host-phone.js too
         answersLink, tipRef, resetNote, help   the quiz's own wording on the screens; see /assets/board/board-ui.js
         tipRef (optional; defaults to appId), tipPopup (false turns the tip pop-up off, or an object to reword it): see /assets/board/tip-popup.js
    4. The help screen shell (#help) holds #help-content, a folded list of the other quizzes and the two copyright lines:

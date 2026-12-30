@@ -757,7 +757,8 @@ window.BOARD_CONFIG = {
   storageKey: "bollywood-quiz-session-v1",
   downloadPrefix: "quiz-session",
   answerLabel: "Answer",
-  answersLink: { href: "answers/", label: "Answer sheet" },
+  host: { href: "answers/", label: "bollyquiz.com/quiz-1/answers", qr: "host-qr.svg",
+    text: "Scan this to open the answer sheet, and keep it to yourself. When a team buzzes, check their guess on your phone before you tap Right or Wrong." },
   tipRef: "bollyquiz-endscreen",
   tipPopup: { delayMs: 9000 },   // leaves time to read the standings first
   teams: true,
@@ -767,7 +768,7 @@ window.BOARD_CONFIG = {
   rules: {
     turn: [
       "<b>Pick a square.</b> The number is what it's worth: 10 is the easiest, 50 the hardest. The first team on the list starts, then whoever got the last one right picks.",
-      "<b>Buzz to answer.</b> The fastest buzzer gets the first guess, and the host taps that team.",
+      "<b>Buzz to answer.</b> The fastest buzzer gets the first guess, and the host taps that team. The answers are on the host's phone.",
       "<b>Wrong?</b> It passes to the next fastest. Each team gets one guess per question.",
       "<b>Right?</b> You also get one shot at naming the person in the hidden photo behind the tiles.",
       "<b>The tile lifts.</b> The host shows the answer, and a bit more of the photo shows through."
@@ -803,7 +804,7 @@ window.BOARD_CONFIG = {
     ],
     notes: [
       "Mouse works too: click a square to open it, use the buttons to move on, ✕ to back out. Scores and progress autosave in this browser after every change, so closing or refreshing the page picks up where you left off.",
-      "Hosting? Open the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">answer sheet</a> on your phone at <b>bollyquiz.com/quiz-1/answers</b> so you can judge without turning round to the TV."
+      "Hosting? Open the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">answer sheet</a> on your phone at <b>bollyquiz.com/quiz-1/answers</b> so you can judge before the room sees the answer. The QR code for it is under <b>Host's phone</b> on the board."
     ]
   }
 };
@@ -813,6 +814,7 @@ window.BOARD_CONFIG = {
 <script src="/assets/board/rules.js"></script>
 <script src="/assets/board/teams.js"></script>
 <script src="/assets/board/buzzer.js"></script>
+<script src="/assets/board/host-phone.js"></script>
 <script src="/assets/board/board-ui.js"></script>
 <script src="/assets/board/tip-popup.js"></script>
 <script src="/assets/board/board.js"></script>
