@@ -21,8 +21,8 @@ ready.
 - **One host.** The host holds the keyboard, reads the questions and decides
   who's right. The host can play along but can't win.
 - **A buzzer.** Any free buzzer app that shows who buzzed first works. We used https://www.multibuzz.app/ for our session.
-- **Paper and a pen for scores.** The quiz shows questions and answers. It
-  doesn't keep score.
+- **Two to four teams.** Type in the names and the quiz keeps score. The host
+  taps the team that buzzed, then Right or Wrong.
 
 Press **F11** to go fullscreen before you start.
 
