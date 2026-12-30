@@ -133,23 +133,20 @@ body {
   gap: 2vw;
 }
 
-/* Link to /quizzes/ in the top-left corner, same cream-and-maroon pill look as the board tabs */
+/* Link to /quizzes/ in the top-left corner, same cream-and-maroon look as the board tabs */
 .board-left { justify-self: start; display: flex; align-items: center; gap: 0.7vw; font-size: max(11px, min(1.65vw, 2.8vh)); }
 .home-link {
   flex: none;
-  display: flex; align-items: center; gap: .35em;
+  display: grid; place-items: center;
+  aspect-ratio: 1;
   height: calc(2.95em + 6px);   /* the same height as the tabs pill: its 2.95em of content plus two 3px borders */
-  padding: 0 .9em 0 .75em;
   background: var(--cream);
   color: var(--maroon);
   border: 3px solid var(--maroon);
-  border-radius: 999px;
-  text-decoration: none;
-  line-height: 1; white-space: nowrap;
+  border-radius: 50%;
   transition: background-color .15s;
 }
-.home-link svg { width: 1.35em; height: 1.35em; }
-.home-link span { padding-top: .12em; }
+.home-link svg { width: 1.6em; height: 1.6em; }
 .home-link:hover { background: rgba(237, 92, 136, .2); }
 .home-link:focus-visible { outline: 3px solid var(--maroon); outline-offset: 3px; }
 
@@ -886,19 +883,13 @@ kbd {
 }
 .answers-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; margin-right: .75rem; }
 
-/* Narrower windows: the label goes under the house, so the title keeps its room */
-@media (max-width: 1300px) {
-  .home-link { flex-direction: column; justify-content: center; gap: .1em; padding: 0 .9em; border-radius: 1em; }
-  .home-link span { padding: 0; font-size: .72em; }
-}
 /* Phones: the TV sizes above shrink to 4-6px on a phone, so the header gets real pixel sizes and stacks.
    Row 1: home, title, score. Row 2: the three board tabs. Row 3: the links. */
 @media (max-width: 700px) {
   .board-header { grid-template-columns: auto 1fr auto; row-gap: 8px; column-gap: 10px; }
   .board-left, .board-status { display: contents; }
-  .home-link { grid-row: 1; grid-column: 1; flex-direction: column; justify-content: center; gap: 1px; height: 46px; padding: 0 7px; border-radius: 14px; font-size: 10px; }
-  .home-link svg { width: 20px; height: 20px; }
-  .home-link span { padding: 0; font-size: 1em; }
+  .home-link { grid-row: 1; grid-column: 1; height: 46px; }
+  .home-link svg { width: 24px; height: 24px; }
   .title-block { grid-row: 1; grid-column: 2; }
   .title-block .kicker { font-size: 10px; border-width: 2px; }
   .title-block h1 { font-size: 24px; line-height: 1.05; }

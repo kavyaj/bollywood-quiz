@@ -54,7 +54,7 @@
       : "";
     return `<header class="board-header">
     <div class="board-left">
-      <a class="home-link" href="/quizzes/" title="All the quizzes" data-umami-event="home-click" data-umami-event-location="board">${HOME_ICON}<span class="display">All quizzes</span></a>
+      <a class="home-link" href="/quizzes/" title="All quizzes" aria-label="All quizzes" data-umami-event="home-click" data-umami-event-location="board">${HOME_ICON}</a>
       <nav class="board-switch display" role="tablist" aria-label="Boards">
         ${tabs}
       </nav>
