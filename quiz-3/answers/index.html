@@ -289,44 +289,192 @@ const QUIZ = {
         },
         {
           "id": "c2",
-          "title": "Hook Step",
-          "instruction": "Name the song",
-          "blurb": "A stick figure does the step, with no music. Name the song.",
+          "title": "Safar",
+          "instruction": "Name the film",
+          "blurb": "A film's journey on a map, one stop at a time. Name the film.",
           "cells": [
             {
               "points": 10,
-              "promptType": "step",
-              "prompt": "ek-pal-ka-jeena",
-              "answer": "Ek Pal Ka Jeena",
-              "answerNote": "Kaho Naa... Pyaar Hai, 2000"
+              "promptType": "route",
+              "map": "assets/art/map-1.svg",
+              "prompt": [
+                {
+                  "place": "Kuwait",
+                  "x": 379,
+                  "y": 237,
+                  "side": "right"
+                },
+                {
+                  "place": "Baghdad",
+                  "x": 317,
+                  "y": 158,
+                  "side": "up"
+                },
+                {
+                  "place": "Amman",
+                  "x": 171,
+                  "y": 186,
+                  "side": "up"
+                },
+                {
+                  "place": "Mumbai",
+                  "x": 809,
+                  "y": 432,
+                  "side": "down"
+                }
+              ],
+              "answer": "Airlift",
+              "answerNote": "2016"
             },
             {
               "points": 20,
-              "promptType": "step",
-              "prompt": "aaj-ki-raat",
-              "answer": "Aaj Ki Raat",
-              "answerNote": "Stree 2, 2024"
+              "promptType": "route",
+              "map": "assets/art/map-2.svg",
+              "prompt": [
+                {
+                  "place": "Punjab",
+                  "x": 861,
+                  "y": 417,
+                  "side": "down"
+                },
+                {
+                  "place": "Afghanistan",
+                  "x": 769,
+                  "y": 384,
+                  "side": "up"
+                },
+                {
+                  "place": "Iran",
+                  "x": 644,
+                  "y": 396,
+                  "side": "down"
+                },
+                {
+                  "place": "Turkey",
+                  "x": 451,
+                  "y": 313,
+                  "side": "down"
+                },
+                {
+                  "place": "London",
+                  "x": 134,
+                  "y": 153,
+                  "side": "up"
+                }
+              ],
+              "answer": "Dunki",
+              "answerNote": "2023"
             },
             {
               "points": 30,
-              "promptType": "step",
-              "prompt": "o-saki-saki",
-              "answer": "O Saki Saki",
-              "answerNote": "Batla House, 2019"
+              "promptType": "route",
+              "map": "assets/art/map-3.svg",
+              "prompt": [
+                {
+                  "place": "Ranchi",
+                  "x": 637,
+                  "y": 225,
+                  "side": "up"
+                },
+                {
+                  "place": "Kharagpur",
+                  "x": 680,
+                  "y": 250,
+                  "side": "right"
+                },
+                {
+                  "place": "Mumbai",
+                  "x": 367,
+                  "y": 324,
+                  "side": "left"
+                }
+              ],
+              "answer": "M.S. Dhoni: The Untold Story",
+              "answerNote": "2016"
             },
             {
               "points": 40,
-              "promptType": "step",
-              "prompt": "o-o-jaane-jaana",
-              "answer": "O O Jaane Jaana",
-              "answerNote": "Pyaar Kiya To Darna Kya, 1998"
+              "promptType": "route",
+              "map": "assets/art/map-4.svg",
+              "prompt": [
+                {
+                  "place": "Delhi",
+                  "x": 876,
+                  "y": 330,
+                  "side": "up"
+                },
+                {
+                  "place": "Amsterdam",
+                  "x": 515,
+                  "y": 171,
+                  "side": "up"
+                },
+                {
+                  "place": "New York",
+                  "x": 120,
+                  "y": 256,
+                  "side": "down"
+                },
+                {
+                  "place": "Delhi",
+                  "x": 876,
+                  "y": 330,
+                  "side": "up"
+                },
+                {
+                  "place": "Paris",
+                  "x": 502,
+                  "y": 198,
+                  "side": "down"
+                },
+                {
+                  "place": "Mumbai",
+                  "x": 855,
+                  "y": 382,
+                  "side": "down"
+                }
+              ],
+              "answer": "Hum Tum",
+              "answerNote": "2004"
             },
             {
               "points": 50,
-              "promptType": "step",
-              "prompt": "twist",
-              "answer": "Twist",
-              "answerNote": "Love Aaj Kal, 2009"
+              "promptType": "route",
+              "map": "assets/art/map-5.svg",
+              "prompt": [
+                {
+                  "place": "Delhi",
+                  "x": 430,
+                  "y": 263,
+                  "side": "right"
+                },
+                {
+                  "place": "Rajasthan",
+                  "x": 350,
+                  "y": 319,
+                  "side": "down"
+                },
+                {
+                  "place": "Punjab",
+                  "x": 382,
+                  "y": 194,
+                  "side": "left"
+                },
+                {
+                  "place": "Himachal",
+                  "x": 450,
+                  "y": 159,
+                  "side": "right"
+                },
+                {
+                  "place": "Kashmir",
+                  "x": 377,
+                  "y": 96,
+                  "side": "up"
+                }
+              ],
+              "answer": "Highway",
+              "answerNote": "2014"
             }
           ]
         },
@@ -1333,7 +1481,7 @@ const QUIZ = {
       case "biodata":   return p.map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>");
       case "art":       return p.map(a => `<img class="art" src="${esc(a.src)}" alt="${esc(a.label || "")}" loading="lazy">`).join("");
       case "blur":      return `<img src="${esc(p)}" alt="Film still" loading="lazy">`;
-      case "step":      return "🕺 A stick figure does the step";
+      case "route":     return `🗺️ ${p.map(s => esc(s.place)).join(" → ")}`;
       case "voice":     return `${cell.style === "news" ? "📺" : "🎙️"} ${esc(p)}`;
       case "lyric":     return `🎵 ${esc(p)} …`;
       default:          return esc(p);

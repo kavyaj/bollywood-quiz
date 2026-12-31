@@ -4,11 +4,12 @@
    SHOWN ONE STEP AT A TIME (chain)
      chat      a family group. "group": "Mehra Family", "prompt": [{ "from": "Papa", "text": "..." }, { "note": "Papa removed Rahul" }]
      upi       a payment history. "prompt": [{ "what": "Mehndi", "how": "Paid", "sum": "₹5,000", "note": "...", "in": true }]
+     route     a journey on a map. "map": a 1000 x 560 picture, "prompt": [{ "place": "Delhi", "x": 640, "y": 310, "side": "up" }]
+               x and y are on that picture, and side is where the name goes: up, down, left or right
    SHOWN AT ONCE
      biodata   a marriage biodata. "prompt": [["Education", "Class topper"], ...]
      art       one or more drawings. "prompt": [{ "src": "assets/art/bat.svg", "label": "A hand-carved bat" }]
      lyric     "prompt": "Pehla nasha, pehla", with a blank for the next word. "audio" plays the clip
-     step      a stick figure doing a dance step on a loop. "prompt": a name from STEPS below
    A RECORDING, OR THE HOST'S OWN VOICE
      voice     "style": "mummy" (a voice note) or "news" (a bulletin), "prompt": the script. With "audio" the clip plays and the
                script stays hidden. Without it the script shows, for the host to read out
@@ -24,7 +25,6 @@
   let c = null;                                      // the engine's ctx, the same for every plug-in here
   const add = p => (window.BOARD_PLUGINS = window.BOARD_PLUGINS || []).push(Object.assign({ init(ctx) { c = ctx; } }, p));
   const el = sel => c.$(sel, c.qv);
-  const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const latest = opts => {                           // the newest step slides in, and the list keeps it in view
     const all = [...c.qv.querySelectorAll("[data-i]:not([hidden])")], last = all[all.length - 1];
     if (opts.newClue && last) last.scrollIntoView({ block: "nearest" });
@@ -200,76 +200,32 @@
     key: e => !!(e.target.dataset && e.target.dataset.guess) && e.key !== "Enter" && e.key !== "Escape"
   });
 
-  // ------------------------------------------------------- dance steps
-  /* A pose is a set of joint angles in degrees: 0 points down, 90 to the right of the screen, 180 up, -90 to the left.
-     x, y move the hips; spine and head lean. la/ra are [upper arm, forearm], ll/rl are [thigh, shin]. A step is { beat, poses }:
-     the figure glides from pose to pose, one beat (in ms) each, on a loop. mirror: true adds every pose flipped. */
-  const REST = { x: 0, y: 0, spine: 180, head: 180, la: [-20, -10], ra: [20, 10], ll: [-10, -4], rl: [10, 4] };
-  const STEPS = {
-    "ek-pal-ka-jeena": { beat: 260, mirror: true, poses: [
-      { x: -8, y: 8, spine: 176, la: [-95, -175], ra: [95, 20], ll: [-28, 10], rl: [28, -4] },
-      { x: 4, y: 0, spine: 182, la: [-80, -120], ra: [80, 70], ll: [-18, -2], rl: [18, 2] }] },
-    "aaj-ki-raat": { beat: 420, mirror: true, poses: [
-      { x: -16, y: 4, spine: 192, head: 172, la: [-150, -200], ra: [50, -50], ll: [-4, -14], rl: [30, -6] },
-      { x: 0, y: 0, spine: 180, la: [-125, -170], ra: [70, 110], ll: [-10, -6], rl: [12, 4] }] },
-    "o-saki-saki": { beat: 290, poses: [
-      { x: -14, y: 64, spine: 186, head: 180, la: [70, 150], ra: [110, 190], ll: [41, -88], rl: [49, -88] },
-      { x: 10, y: 51, spine: 222, head: 238, la: [128, 158], ra: [140, 146], ll: [8, -88], rl: [16, -88] },
-      { x: -8, y: 60, spine: 204, head: 206, la: [85, 135], ra: [125, 185], ll: [34, -88], rl: [42, -88] },
-      { x: 13, y: 50, spine: 228, head: 246, la: [128, 158], ra: [140, 146], ll: [4, -88], rl: [12, -88] }] },
-    "o-o-jaane-jaana": { beat: 240, prop: "guitar", poses: [
-      { x: -6, y: 4, spine: 172, head: 162, la: [-58, 52], ra: [48, 128], ll: [-30, -4], rl: [26, 4] },
-      { x: -2, y: 0, spine: 176, head: 178, la: [-46, 66], ra: [48, 128], ll: [-26, -8], rl: [22, 8] },
-      { x: 6, y: 6, spine: 186, head: 196, la: [-58, 52], ra: [52, 132], ll: [-24, 4], rl: [34, 0] },
-      { x: 2, y: 0, spine: 182, head: 180, la: [-46, 66], ra: [52, 132], ll: [-22, -8], rl: [26, 8] }] },
-    "twist": { beat: 230, mirror: true, poses: [
-      { x: -12, y: 14, spine: 190, head: 176, la: [-40, 60], ra: [70, -10], ll: [-34, 26], rl: [14, 30] },
-      { x: -4, y: 24, spine: 184, la: [-60, 30], ra: [50, 10], ll: [-40, 20], rl: [30, 6] }] }
+  // ------------------------------------------------------------ route
+  // Each leg curves from the last stop to the new one. A city visited twice keeps one name and takes the newer number.
+  const SIDES = { up: [0, -30, "middle"], down: [0, 52, "middle"], left: [-30, 11, "end"], right: [30, 11, "start"] };
+  const leg = (a, b) => {
+    const dx = b.x - a.x, dy = b.y - a.y, bend = dx > 0 ? 0.16 : -0.16;
+    return `M${a.x} ${a.y}Q${Math.round((a.x + b.x) / 2 + dy * bend)} ${Math.round((a.y + b.y) / 2 - dx * bend)} ${b.x} ${b.y}`;
   };
-  const flip = p => ({ x: -p.x, y: p.y, spine: 360 - p.spine, head: 360 - p.head, la: p.ra.map(a => -a), ra: p.la.map(a => -a), ll: p.rl.map(a => -a), rl: p.ll.map(a => -a) });
-  const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * t) : a + (b - a) * t);
-  const at = (from, deg, len) => [from[0] + Math.sin(deg * Math.PI / 180) * len, from[1] + Math.cos(deg * Math.PI / 180) * len];
-  const line = pts => pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
-  let frame = 0;
-
-  function drawPose(svg, p) {
-    const hip = [150 + p.x, 170 + p.y], chest = at(hip, p.spine, 66), head = at(chest, p.head, 30);
-    const limb = (from, [a, b], l1, l2) => { const j = at(from, a, l1); return [from, j, at(j, b, l2)]; };
-    const set = (cls, pts) => svg.querySelector("." + cls).setAttribute("points", line(pts));
-    set("spine", [hip, chest]);
-    const la = limb(chest, p.la, 36, 36), ra = limb(chest, p.ra, 36, 36);
-    set("la", la); set("ra", ra);
-    set("ll", limb(hip, p.ll, 48, 48)); set("rl", limb(hip, p.rl, 48, 48));
-    const h = svg.querySelector(".head");
-    h.setAttribute("cx", head[0]); h.setAttribute("cy", head[1]);
-    const g = svg.querySelector(".guitar");
-    if (g) {
-      const mid = at(hip, p.spine, 22), turn = Math.atan2(ra[2][1] - mid[1], ra[2][0] - mid[0]) * 180 / Math.PI;
-      g.setAttribute("transform", `translate(${mid[0].toFixed(1)} ${mid[1].toFixed(1)}) rotate(${turn.toFixed(1)})`);
-    }
-  }
-  const GUITAR = '<g class="guitar"><rect x="14" y="-4" width="66" height="8" rx="3"/><rect x="76" y="-7" width="16" height="14" rx="4"/><path d="M-26 0c0-20 22-22 28-12 6 4 16 0 18 12-2 12-12 8-18 12-6 10-28 8-28-12z"/><circle cx="-2" cy="0" r="6"/></g>';
-
   add({
-    promptType: "step",
-    body: (cell, p) => `<svg class="pt-step" viewBox="0 0 300 290" role="img" aria-label="A stick figure dancing">
-        <ellipse class="floor" cx="150" cy="272" rx="110" ry="9"/>
-        <polyline class="ll"/><polyline class="rl"/><polyline class="spine"/>${(STEPS[p] || {}).prop === "guitar" ? GUITAR : ""}<polyline class="la"/><polyline class="ra"/><circle class="head" r="20"/></svg>`,
-    built() {
-      const svg = el(".pt-step"), step = STEPS[c.currentCell().cell.prompt];
-      if (!step) throw new Error("party.js: no dance step called " + c.currentCell().cell.prompt);
-      const half = step.poses.map(p => Object.assign({}, REST, p)), poses = step.mirror ? half.concat(half.map(flip)) : half;
-      const t0 = performance.now(), beat = calm ? step.beat * 3 : step.beat;
-      cancelAnimationFrame(frame);
-      const tick = now => {
-        const n = Math.max(0, now - t0) / beat, i = Math.floor(n), f = n - i, ease = f * f * (3 - 2 * f);
-        const a = poses[i % poses.length], b = poses[(i + 1) % poses.length], p = {};
-        Object.keys(a).forEach(k => { p[k] = mix(a[k], b[k], ease); });
-        drawPose(svg, p);
-        frame = requestAnimationFrame(tick);
-      };
-      tick(t0);
-    },
-    close() { cancelAnimationFrame(frame); }
+    promptType: "route", chain: true, nextLabel: "Next stop",
+    body: (cell, p) => `<div class="pt-route">
+        <svg viewBox="0 0 1000 560" role="img" aria-label="A map with the film's journey drawn on it">
+          <image href="${c.esc(cell.map)}" width="1000" height="560"/>
+          ${p.map((s, i) => (i ? `<path data-i="${i}" pathLength="1" d="${leg(p[i - 1], s)}"/>` : "")).join("")}
+          ${p.map((s, i) => {
+            const [dx, dy, anchor] = SIDES[s.side], again = p.findIndex(o => o.place === s.place) < i;
+            return `<g data-i="${i}"><circle cx="${s.x}" cy="${s.y}" r="19"/><text class="n" x="${s.x}" y="${s.y + 9}">${i + 1}</text>${
+              again ? "" : `<text class="place" x="${s.x + dx}" y="${s.y + dy}" text-anchor="${anchor}">${c.esc(s.place)}</text>`}</g>`;
+          }).join("")}
+        </svg>
+        <ol class="pt-stops">${p.map((s, i) => `<li data-i="${i}">${c.esc(s.place)}</li>`).join("")}</ol></div>`,
+    shown(opts) {
+      const at = c.state.clueStep;                   // "hidden" means nothing inside an SVG, so these use a class
+      c.qv.querySelectorAll(".pt-route svg [data-i]").forEach(el => {
+        el.classList.toggle("off", +el.dataset.i > at);
+        el.classList.toggle("fresh", !!opts.newClue && +el.dataset.i === at);
+      });
+    }
   });
 })();

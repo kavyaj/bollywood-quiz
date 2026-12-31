@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paisa Vasool: 75-Question Bollywood Party Quiz | BollyQuiz</title>
-<meta name="description" content="Mummy’s voice notes, family group chats, hook steps, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
+<meta name="description" content="Mummy’s voice notes, family group chats, journeys on a map, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
 <!-- Not public yet: sounds and photos are still to come. At launch, change this to "index, follow, max-image-preview:large", then list the page in tools/site-pages.json, sitemap.xml and /quizzes/. -->
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://bollyquiz.com/quiz-3/">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="en_IN">
 <meta property="og:url" content="https://bollyquiz.com/quiz-3/">
 <meta property="og:title" content="Paisa Vasool: a Bollywood quiz for house parties">
-<meta property="og:description" content="Mummy’s voice notes, family group chats, hook steps, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
+<meta property="og:description" content="Mummy’s voice notes, family group chats, journeys on a map, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
 <meta property="og:image" content="https://bollyquiz.com/assets/og-image.jpg">
 <meta property="og:image:secure_url" content="https://bollyquiz.com/assets/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="A pink quiz board with gold tiles reading 10 to 50 and the title Are You Desi Enough? in the middle">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Paisa Vasool: a Bollywood quiz for house parties">
-<meta name="twitter:description" content="Mummy’s voice notes, family group chats, hook steps, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
+<meta name="twitter:description" content="Mummy’s voice notes, family group chats, journeys on a map, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
 <meta name="twitter:image" content="https://bollyquiz.com/assets/og-image.jpg">
 <meta name="twitter:image:alt" content="A pink quiz board with gold tiles reading 10 to 50 and the title Are You Desi Enough? in the middle">
 <meta name="theme-color" content="#3D0F14">
@@ -158,44 +158,192 @@ const QUIZ = {
         },
         {
           "id": "c2",
-          "title": "Hook Step",
-          "instruction": "Name the song",
-          "blurb": "A stick figure does the step, with no music. Name the song.",
+          "title": "Safar",
+          "instruction": "Name the film",
+          "blurb": "A film's journey on a map, one stop at a time. Name the film.",
           "cells": [
             {
               "points": 10,
-              "promptType": "step",
-              "prompt": "ek-pal-ka-jeena",
-              "answer": "Ek Pal Ka Jeena",
-              "answerNote": "Kaho Naa... Pyaar Hai, 2000"
+              "promptType": "route",
+              "map": "assets/art/map-1.svg",
+              "prompt": [
+                {
+                  "place": "Kuwait",
+                  "x": 379,
+                  "y": 237,
+                  "side": "right"
+                },
+                {
+                  "place": "Baghdad",
+                  "x": 317,
+                  "y": 158,
+                  "side": "up"
+                },
+                {
+                  "place": "Amman",
+                  "x": 171,
+                  "y": 186,
+                  "side": "up"
+                },
+                {
+                  "place": "Mumbai",
+                  "x": 809,
+                  "y": 432,
+                  "side": "down"
+                }
+              ],
+              "answer": "Airlift",
+              "answerNote": "2016"
             },
             {
               "points": 20,
-              "promptType": "step",
-              "prompt": "aaj-ki-raat",
-              "answer": "Aaj Ki Raat",
-              "answerNote": "Stree 2, 2024"
+              "promptType": "route",
+              "map": "assets/art/map-2.svg",
+              "prompt": [
+                {
+                  "place": "Punjab",
+                  "x": 861,
+                  "y": 417,
+                  "side": "down"
+                },
+                {
+                  "place": "Afghanistan",
+                  "x": 769,
+                  "y": 384,
+                  "side": "up"
+                },
+                {
+                  "place": "Iran",
+                  "x": 644,
+                  "y": 396,
+                  "side": "down"
+                },
+                {
+                  "place": "Turkey",
+                  "x": 451,
+                  "y": 313,
+                  "side": "down"
+                },
+                {
+                  "place": "London",
+                  "x": 134,
+                  "y": 153,
+                  "side": "up"
+                }
+              ],
+              "answer": "Dunki",
+              "answerNote": "2023"
             },
             {
               "points": 30,
-              "promptType": "step",
-              "prompt": "o-saki-saki",
-              "answer": "O Saki Saki",
-              "answerNote": "Batla House, 2019"
+              "promptType": "route",
+              "map": "assets/art/map-3.svg",
+              "prompt": [
+                {
+                  "place": "Ranchi",
+                  "x": 637,
+                  "y": 225,
+                  "side": "up"
+                },
+                {
+                  "place": "Kharagpur",
+                  "x": 680,
+                  "y": 250,
+                  "side": "right"
+                },
+                {
+                  "place": "Mumbai",
+                  "x": 367,
+                  "y": 324,
+                  "side": "left"
+                }
+              ],
+              "answer": "M.S. Dhoni: The Untold Story",
+              "answerNote": "2016"
             },
             {
               "points": 40,
-              "promptType": "step",
-              "prompt": "o-o-jaane-jaana",
-              "answer": "O O Jaane Jaana",
-              "answerNote": "Pyaar Kiya To Darna Kya, 1998"
+              "promptType": "route",
+              "map": "assets/art/map-4.svg",
+              "prompt": [
+                {
+                  "place": "Delhi",
+                  "x": 876,
+                  "y": 330,
+                  "side": "up"
+                },
+                {
+                  "place": "Amsterdam",
+                  "x": 515,
+                  "y": 171,
+                  "side": "up"
+                },
+                {
+                  "place": "New York",
+                  "x": 120,
+                  "y": 256,
+                  "side": "down"
+                },
+                {
+                  "place": "Delhi",
+                  "x": 876,
+                  "y": 330,
+                  "side": "up"
+                },
+                {
+                  "place": "Paris",
+                  "x": 502,
+                  "y": 198,
+                  "side": "down"
+                },
+                {
+                  "place": "Mumbai",
+                  "x": 855,
+                  "y": 382,
+                  "side": "down"
+                }
+              ],
+              "answer": "Hum Tum",
+              "answerNote": "2004"
             },
             {
               "points": 50,
-              "promptType": "step",
-              "prompt": "twist",
-              "answer": "Twist",
-              "answerNote": "Love Aaj Kal, 2009"
+              "promptType": "route",
+              "map": "assets/art/map-5.svg",
+              "prompt": [
+                {
+                  "place": "Delhi",
+                  "x": 430,
+                  "y": 263,
+                  "side": "right"
+                },
+                {
+                  "place": "Rajasthan",
+                  "x": 350,
+                  "y": 319,
+                  "side": "down"
+                },
+                {
+                  "place": "Punjab",
+                  "x": 382,
+                  "y": 194,
+                  "side": "left"
+                },
+                {
+                  "place": "Himachal",
+                  "x": 450,
+                  "y": 159,
+                  "side": "right"
+                },
+                {
+                  "place": "Kashmir",
+                  "x": 377,
+                  "y": 96,
+                  "side": "up"
+                }
+              ],
+              "answer": "Highway",
+              "answerNote": "2014"
             }
           ]
         },
@@ -1225,7 +1373,7 @@ window.BOARD_CONFIG = {
   help: {
     sections: [
       { title: "Question", keys: [
-        ["<kbd>Space</kbd> / <kbd>Enter</kbd> / <kbd>→</kbd>", "Next clue or message, then answer"],
+        ["<kbd>Space</kbd> / <kbd>Enter</kbd> / <kbd>→</kbd>", "Next clue, message or stop, then answer"],
         ["<kbd>1</kbd> to <kbd>4</kbd>", "The team that buzzed"],
         ["<kbd>Enter</kbd>", "Right answer, once a team is picked"],
         ["<kbd>X</kbd>", "Wrong answer"],
