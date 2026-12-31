@@ -12,6 +12,7 @@
      rules.js             the Rules pop-up, the first thing every new game shows; the quiz supplies rules in BOARD_CONFIG
      host-phone.js        optional QR pop-up for the host's phone, switched on with host in BOARD_CONFIG
      charades.js/.css     optional plug-in for charade squares (any other special square type is a plug-in too)
+     party.js/.css        optional plug-ins for Quiz 3's squares: group chats, payments, voice notes, votes, number guesses and more
      ../board-intro.js    the first-open category pop-up
 
    SET UP A NEW QUIZ: copy an existing quiz page (e.g. /quiz-2/index.html) to /quiz-N/index.html, then change:
@@ -34,7 +35,8 @@
       python tools/site.py sync   and   python tools/site.py check
    5. If the quiz uses charade squares, keep the charades.css link and charades.js script; if not, delete them.
    The scripts must load in this order, at the end of the body: board-intro.js, rules.js, [teams.js], [buzzer.js], [host-phone.js], [plug-ins], board-ui.js, tip-popup.js, board.js.
-   Square types built in: emoji, text, longText, list, clueChain, audio, image. */
+   Square types built in: emoji, text, longText, list, clueChain, audio, image.
+   Any cell can also have "blockbuster": true: a surprise square worth double, announced when it opens. */
 (() => {
   "use strict";
 
@@ -53,7 +55,7 @@
   // Buzz-in scoring (/assets/board/buzzer.js): only for a quiz that sets buzzer: true.
   const Buzz = CFG.buzzer ? window.BoardBuzzer : null;
   if (CFG.buzzer && !(Buzz && Teams)) throw new Error("board.js: buzzer is on, so set teams: true and load /assets/board/teams.js and buzzer.js before it.");
-  const buzzing = () => !!Buzz && Teams.on();
+  const buzzing = () => !!Buzz && Teams.on() && !ownScore();
   // The host's phone page and its QR code (/assets/board/host-phone.js): only for a quiz that sets host.
   const Host = CFG.host ? window.BoardHost : null;
   if (CFG.host && !Host) throw new Error("board.js: host is set, so load /assets/board/host-phone.js before it.");
@@ -61,6 +63,18 @@
   const plugins = {};
   (window.BOARD_PLUGINS || []).forEach(p => { plugins[p.promptType] = p; });
   const curPlugin = () => (state.current ? plugins[currentCell().cell.promptType] : undefined);
+  // Squares whose clues appear one at a time: clueChain, and plug-ins with chain: true.
+  const isChain = cell => cell.promptType === "clueChain" || !!(plugins[cell.promptType] || {}).chain;
+  const moreClues = () => { const { cell } = currentCell(); return isChain(cell) && state.clueStep < cell.prompt.length - 1; };
+  // The clip a square plays: an audio square's prompt, or the "audio" of a plug-in square that has one.
+  const clipOf = cell => (cell.promptType === "audio" ? cell.prompt : cell.audio);
+  // What a right answer wins now: a plug-in may change it (a picture that gets clearer), and a Blockbuster doubles it.
+  const worth = () => {
+    const { cell } = currentCell(), pl = curPlugin();
+    return (pl && pl.worth ? pl.worth(cell) : cell.points) * (cell.blockbuster ? 2 : 1);
+  };
+  // The room plays these squares together, so the plug-in keeps score and nobody buzzes.
+  const ownScore = () => !!(curPlugin() || {}).everyone;
 
   if (!window.BoardUI) throw new Error("board.js: load /assets/board/board-ui.js before it.");
   BoardUI.mount(CFG, QUIZ);   // builds the header, help, new-game prompt and toast
@@ -463,7 +477,7 @@
     if (state.view === "answer") return "Back to board";
     const pl = plugins[cell.promptType];
     if (pl && pl.actionLabel) return pl.actionLabel(cell);
-    if (cell.promptType === "clueChain" && state.clueStep < cell.prompt.length - 1) return "Next clue";
+    if (moreClues()) return (pl && pl.nextLabel) || "Next clue";
     return "Reveal answer";
   }
 
@@ -497,7 +511,7 @@
       return;
     }
 
-    const steps = cell.promptType === "clueChain" && cell.prompt.length > 1
+    const steps = isChain(cell) && cell.prompt.length > 1
       ? `<div class="q-progress">${cell.prompt.map(() => "<i></i>").join("")}</div>` : "";
 
     qv.innerHTML = `<div class="sunburst"></div>
@@ -505,6 +519,7 @@
         <header class="q-head">
           <div class="q-cat display">${esc(column.title)}</div>
           <div class="q-pts display outlined">${cell.points}</div>
+          ${cell.blockbuster ? '<div class="q-blockbuster display">Blockbuster! Double points</div>' : ""}
           ${steps}
           ${Teams && Teams.on() && !Buzz ? `<div class="q-team display">${Teams.chip(Teams.current())}</div>` : ""}
           <div class="q-close" title="Back to board (Backspace)">✕</div>
@@ -524,12 +539,14 @@
     qv.hidden = false;
     const { cell } = currentCell();
     qv.classList.toggle("show-answer", state.view === "answer");
-    if (buzzing()) Buzz.paint($(".q-actions", qv));
+    // On a square everyone plays, the plug-in fills the buttons until the answer shows, then the points look like any other.
+    if (buzzing() || (Buzz && Teams.on() && state.view === "answer")) Buzz.paint($(".q-actions", qv));
+    else if (ownScore() && Teams && Teams.on()) curPlugin().paint($(".q-actions", qv));
     const action = $(".q-action", qv);
     if (action) action.textContent = actionLabel(cell);
 
-    if (cell.promptType === "clueChain") {
-      qv.querySelectorAll(".q-clues li").forEach(li => {
+    if (isChain(cell)) {
+      qv.querySelectorAll("[data-i]").forEach(li => {
         const i = +li.dataset.i;
         li.hidden = i > state.clueStep;
         li.classList.toggle("latest", opts.newClue === true && i === state.clueStep);
@@ -537,6 +554,7 @@
       qv.querySelectorAll(".q-progress i").forEach((dot, i) =>
         dot.classList.toggle("on", i <= state.clueStep));
     }
+    if (curPlugin() && curPlugin().shown) curPlugin().shown(opts);
     fitQuestion();
   }
 
@@ -592,12 +610,12 @@
   // Plays the whole clip; it stops by itself at the end.
   function playClip() {
     if (!state.current) return;
-    const { cell } = currentCell();
-    if (cell.promptType !== "audio") return;
+    const clip = clipOf(currentCell().cell);
+    if (!clip) return;
     stopAudio();
-    if (audioSrc !== cell.prompt) {
-      audioSrc = cell.prompt;
-      audio.src = cell.prompt;
+    if (audioSrc !== clip) {
+      audioSrc = clip;
+      audio.src = clip;
     }
     audio.currentTime = 0;
     audio.play().then(() => {
@@ -605,12 +623,12 @@
     }).catch(err => {
       if (err && err.name === "AbortError") return;   // interrupted by another play
       if (err && err.name === "NotAllowedError") showAudioBlocked();
-      else showAudioError(cell.prompt);
+      else showAudioError(clip);
     });
   }
   audio.addEventListener("ended", () => setPlaying(false));
   audio.addEventListener("error", () => {
-    if (state.current && currentCell().cell.promptType === "audio") showAudioError(audioSrc);
+    if (state.current && clipOf(currentCell().cell)) showAudioError(audioSrc);
   });
 
   // ----------------------------------------------------------- actions
@@ -631,7 +649,7 @@
     if (pl && pl.built) pl.built();
     renderBoard();
     renderQuestion();
-    if (cell.promptType === "audio") playClip();
+    if (clipOf(cell)) playClip();
   }
 
   function advance() {
@@ -639,7 +657,7 @@
       const { cell } = currentCell();
       const pl = plugins[cell.promptType];
       if (pl && pl.advance && pl.advance(cell)) return;
-      if (cell.promptType === "clueChain" && state.clueStep < cell.prompt.length - 1) {
+      if (moreClues()) {
         state.clueStep++;
         renderQuestion({ newClue: true });
         return;
@@ -970,7 +988,7 @@
     if (!document.title) document.title = `${QUIZ.meta.title || "Quiz"} · ${QUIZ.meta.subtitle || ""}`;
   }
   Object.values(plugins).forEach(p => { if (p.init) p.init({ $, esc, track, state, qv, quiz: QUIZ, currentCell, fitQuestion, renderQuestion,
-    config: CFG, teams: Teams, host: Host, reveal, toBoard: () => closeQuestion(true), undoResult }); });
+    config: CFG, teams: Teams, host: Host, worth, playClip, stopAudio, reveal, toBoard: () => closeQuestion(true), undoResult }); });
 
   if (Teams) Teams.init({
     track, picks: !!Buzz, nextQuiz: CFG.nextQuiz,
@@ -978,9 +996,9 @@
     onChange: () => { persist(); renderBoard(); }
   });
 
-  if (Buzz) Buzz.init({ quiz: QUIZ, state, qv, esc, toast, teams: Teams, currentCell, reveal, advance, renderQuestion, renderBoard, undoResult, addTurn,
+  if (Buzz) Buzz.init({ quiz: QUIZ, state, qv, esc, toast, teams: Teams, currentCell, worth, reveal, advance, renderQuestion, renderBoard, undoResult, addTurn,
     toBoard: () => closeQuestion(true),
-    moreClues: () => { const { cell } = currentCell(); return cell.promptType === "clueChain" && state.clueStep < cell.prompt.length - 1; } });
+    moreClues, nextLabel: () => (curPlugin() || {}).nextLabel || "Next clue", calling: up => { const pl = curPlugin(); if (pl && pl.calling) pl.calling(up); } });
 
   const boardFree = () => state.view === "board" && !state.help && !confirmOpen && !Rules.isOpen() && !(Teams && Teams.isOpen());
   if (Host) Host.init({

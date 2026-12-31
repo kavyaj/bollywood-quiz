@@ -2,6 +2,8 @@
    Optional: a quiz turns it on with teams: true and buzzer: true in window.BOARD_CONFIG, and loads teams.js, then this file,
    before board.js. "Play without scores" switches it off along with the teams.
 
+   A square can be worth more or less than its number (worth() in board.js); a wrong answer always costs half the number.
+
    A QUESTION: the host taps the team that buzzed, then Right or Wrong. Wrong costs half the square and the next team can buzz.
    Right wins the square and shows the answer. "Nobody got it" shows the answer with no one scoring. Nothing is saved until the
    answer shows, so backing out of a square changes nothing.
@@ -25,13 +27,14 @@
   const teamOf = id => c.teams.list().find(t => t.id === id);
   const points = () => c.currentCell().cell.points;
   const half = () => Math.round(points() / 2);
+  const setUp = id => { up = id; c.calling(!!id); };          // a square that changes with time holds still while a team answers
   const left = () => c.teams.list().filter(t => !wrong.includes(t.id));
   const btn = (act, label, key, quiet) =>
     `<button type="button" class="tm-btn display${quiet ? " quiet" : ""}" data-bz="${act}">${label}${key ? ` <kbd>${key}</kbd>` : ""}</button>`;
 
   function answered(id) { right = id; c.reveal(); }
   function markWrong() {
-    wrong.push(up); up = null;
+    wrong.push(up); setUp(null);
     if (left().length) c.renderQuestion(); else answered(null);
   }
 
@@ -43,7 +46,7 @@
     else if (what === "next") c.advance();
     else if (what === "board") c.toBoard();
     else if (what === "undo") c.undoResult();
-    else if (what.startsWith("team-")) { up = +what.slice(5); c.renderQuestion(); }
+    else if (what.startsWith("team-")) { setUp(+what.slice(5)); c.renderQuestion(); }
   }
 
   function guess(ok) {
@@ -92,7 +95,7 @@
       if (up) {
         const t = teamOf(up);
         el.innerHTML = `<div class="bz-row"><span class="bz-ask display">${c.teams.chip(t)}</span>
-          ${btn("right", `Right ${c.teams.signed(points())}`, "Enter")}${btn("wrong", `Wrong ${c.teams.signed(-half())}`, "X", true)}
+          ${btn("right", `Right ${c.teams.signed(c.worth())}`, "Enter")}${btn("wrong", `Wrong ${c.teams.signed(-half())}`, "X", true)}
           <button type="button" class="bz-link" data-bz="back">Back</button></div>`;
         return;
       }
@@ -101,13 +104,13 @@
         <div class="bz-teams">${c.teams.list().map((t, i) => wrong.includes(t.id)
           ? `<span class="tm-btn quiet display bz-out">${c.teams.chip(t)} <b>${c.teams.signed(-half())}</b></span>`
           : btn("team-" + t.id, c.teams.chip(t), i + 1, true)).join("")}</div></div>
-        <div class="bz-row">${more ? btn("next", "Next clue", "Enter") : ""}<button type="button" class="bz-link" data-bz="nobody">Nobody got it, show the answer</button></div>`;
+        <div class="bz-row">${more ? btn("next", c.nextLabel(), "Enter") : ""}<button type="button" class="bz-link" data-bz="nobody">Nobody got it, show the answer</button></div>`;
     },
 
     /* ← on the question: take back the last tap. */
     back() {
-      if (up) { up = null; return true; }
-      if (wrong.length) { up = wrong.pop(); return true; }
+      if (up) { setUp(null); return true; }
+      if (wrong.length) { setUp(wrong.pop()); return true; }
       return false;
     },
     // The answer was hidden again: the last call goes back to being undecided.
@@ -135,7 +138,7 @@
 
     turn() {
       const now = c.teams.current().id, deltas = wrong.map(id => [id, -half()]);
-      if (right) deltas.push([right, points()]);
+      if (right) deltas.push([right, c.worth()]);
       return { team: now, next: right || now, deltas, ...(right ? { right } : {}) };
     },
 

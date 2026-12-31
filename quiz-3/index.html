@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paisa Vasool: 75-Question Bollywood Party Quiz | BollyQuiz</title>
+<meta name="description" content="Mummy’s voice notes, family group chats, hook steps, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
+<!-- Not public yet: sounds and photos are still to come. At launch, change this to "index, follow, max-image-preview:large", then list the page in tools/site-pages.json, sitemap.xml and /quizzes/. -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://bollyquiz.com/quiz-3/">
+<!-- Umami analytics: cookie-free, no personal data. Only counts on bollyquiz.com, not localhost. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="9bbb40c6-c1a8-4f52-ab2f-97fe47a3473e" data-domains="bollyquiz.com"></script>
+
+<!-- Share previews -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BollyQuiz">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://bollyquiz.com/quiz-3/">
+<meta property="og:title" content="Paisa Vasool: a Bollywood quiz for house parties">
+<meta property="og:description" content="Mummy’s voice notes, family group chats, hook steps, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
+<meta property="og:image" content="https://bollyquiz.com/assets/og-image.jpg">
+<meta property="og:image:secure_url" content="https://bollyquiz.com/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pink quiz board with gold tiles reading 10 to 50 and the title Are You Desi Enough? in the middle">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Paisa Vasool: a Bollywood quiz for house parties">
+<meta name="twitter:description" content="Mummy’s voice notes, family group chats, hook steps, songs in reverse and more. A free 75-question Bollywood quiz for house parties. No sign-up.">
+<meta name="twitter:image" content="https://bollyquiz.com/assets/og-image.jpg">
+<meta name="twitter:image:alt" content="A pink quiz board with gold tiles reading 10 to 50 and the title Are You Desi Enough? in the middle">
+<meta name="theme-color" content="#3D0F14">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/board-intro.css">
+<link rel="stylesheet" href="/assets/board/board.css">
+<link rel="stylesheet" href="/assets/board/teams.css">
+<link rel="stylesheet" href="/assets/board/buzzer.css">
+<link rel="stylesheet" href="/assets/board/party.css">
+</head>
+<body>
+
+<div class="sunburst"></div>
+
+<!-- The board screens (header, help, new-game prompt) are built by /assets/board/board-ui.js from the settings near the end of this page. -->
+<div id="board-view"><h1 class="static-h1">Paisa Vasool: Bollywood Quiz</h1></div>
+
+<div id="question-view" hidden></div>
+
+<div id="help" hidden>
+  <div class="help-card frame">
+    <div id="help-content"></div>
+    <details class="help-more">
+      <summary class="display">More Bollywood quizzes and games</summary>
+      <!-- Footer page list: generated from tools/site-pages.json. Edit that file, then run: python tools/site.py sync -->
+      <ul>
+        <li><a href="/">BollyQuiz home</a></li>
+        <li><a href="/quiz-1/">First Day First Show</a></li>
+        <li><a href="/quiz-2/">Housefull: dumb charades</a></li>
+        <li><a href="/bollywood-games/">Bollywood games</a></li>
+        <li><a href="/bollywood-quiz-questions/">50 Bollywood quiz questions</a></li>
+        <li><a href="/bollywood-quiz-ppt/">Bollywood quiz PPT</a></li>
+        <li><a href="/bollywood-emoji-quiz/">Bollywood emoji quiz</a></li>
+        <li><a href="/bollywood-dialogues-quiz/">Bollywood dialogues quiz</a></li>
+        <li><a href="/bollywood-song-quiz/">Bollywood song quiz</a></li>
+        <li><a href="/hindi-movie-quiz/">Hindi movie quiz</a></li>
+        <li><a href="/bollywood-dumb-charades/">Bollywood dumb charades</a></li>
+        <li><a href="/sangeet-games/">Sangeet games</a></li>
+        <li><a href="/diwali-games/">Diwali games</a></li>
+        <li><a href="/holi-games/">Holi games</a></li>
+        <li><a href="/custom-quiz/">Custom quizzes for teams</a></li>
+      </ul>
+    </details>
+    <p class="help-foot help-legal">© 2026 Rad Radium Pte. Ltd. Free to play anywhere, including at work. Want a branded quiz or commercial use? <a href="https://tally.so/r/QoRLP8?ref=quiz-3-help" target="_blank" rel="noopener" data-umami-event="custom-quiz-form" data-umami-event-location="board-help">Get in touch</a>.</p>
+    <p class="help-foot help-legal">Made by Kavya. Films and songs belong to their creators and rights holders. <a href="/terms/">Terms</a> · <a href="/#tip-jar">Tip jar</a></p>
+  </div>
+</div>
+
+<script>
+// ===== QUIZ DATA START. The answer sheet (answers/index.html) holds a copy: change both =====
+const QUIZ = {
+  "meta": {
+    "title": "Paisa Vasool",
+    "subtitle": "Bollywood Quiz",
+    "intro": {
+      "sub": "Five categories, 10 to 50 points each. The more points, the harder the question."
+    }
+  },
+  "boards": [
+    {
+      "id": 1,
+      "title": "Board One",
+      "hiddenImage": "assets/hidden/board1.jpg",
+      "hiddenImageAnswer": "Pankaj Tripathi",
+      "columns": [
+        {
+          "id": "c1",
+          "title": "Rang Barse",
+          "instruction": "Name the song",
+          "blurb": "A famous song outfit, with nobody in it. Name the song.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/outfit-mastani.svg"
+                }
+              ],
+              "answer": "Deewani Mastani",
+              "answerNote": "Bajirao Mastani, 2015"
+            },
+            {
+              "points": 20,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/outfit-blue-sari.svg"
+                }
+              ],
+              "answer": "Badtameez Dil",
+              "answerNote": "Yeh Jawaani Hai Deewani, 2013"
+            },
+            {
+              "points": 30,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/outfit-purple.svg"
+                }
+              ],
+              "answer": "Didi Tera Devar Deewana",
+              "answerNote": "Hum Aapke Hain Koun..!, 1994"
+            },
+            {
+              "points": 40,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/outfit-towel.svg"
+                }
+              ],
+              "answer": "Jab Se Tere Naina",
+              "answerNote": "Saawariya, 2007"
+            },
+            {
+              "points": 50,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/outfit-yellow-sari.svg"
+                }
+              ],
+              "answer": "Tip Tip Barsa Pani",
+              "answerNote": "Mohra, 1994"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "title": "Hook Step",
+          "instruction": "Name the song",
+          "blurb": "A stick figure does the step, with no music. Name the song.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "step",
+              "prompt": "ek-pal-ka-jeena",
+              "answer": "Ek Pal Ka Jeena",
+              "answerNote": "Kaho Naa... Pyaar Hai, 2000"
+            },
+            {
+              "points": 20,
+              "promptType": "step",
+              "prompt": "aaj-ki-raat",
+              "answer": "Aaj Ki Raat",
+              "answerNote": "Stree 2, 2024"
+            },
+            {
+              "points": 30,
+              "promptType": "step",
+              "prompt": "garmi",
+              "answer": "Garmi",
+              "answerNote": "Street Dancer 3D, 2020"
+            },
+            {
+              "points": 40,
+              "promptType": "step",
+              "prompt": "o-o-jaane-jaana",
+              "answer": "O O Jaane Jaana",
+              "answerNote": "Pyaar Kiya To Darna Kya, 1998"
+            },
+            {
+              "points": 50,
+              "promptType": "step",
+              "prompt": "twist",
+              "answer": "Twist",
+              "answerNote": "Love Aaj Kal, 2009"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "title": "Mummy Ka Voice Note",
+          "instruction": "Name the film",
+          "blurb": "Mummy explains a film and gets it slightly wrong. Name the film.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "voice",
+              "prompt": "Beta, ek ladki hai, uski train chhoot gayi, aur woh chup hi nahi hoti. Saath mein ek ameer ladka hai, bechara itna udaas. Phir woh usko apne ghar Punjab le gayi. Koi ajnabi ko ghar le jaata hai kya?",
+              "answer": "Jab We Met",
+              "answerNote": "2007",
+              "style": "mummy"
+            },
+            {
+              "points": 20,
+              "promptType": "voice",
+              "prompt": "Itni badi haveli hai, aur bahu raat ko Bangla bolti hai. Ghar walon ne doctor bulaya, aur doctor toh joker nikla. Usse accha toh main nimbu mirchi laga deti.",
+              "answer": "Bhool Bhulaiyaa",
+              "answerNote": "2007",
+              "style": "mummy"
+            },
+            {
+              "points": 30,
+              "promptType": "voice",
+              "prompt": "Ladka fail ho gaya, papa se ladke ghar se nikal gaya. Ab ek ladki ke flat mein reh raha hai. Beta, usko anda banana bhi nahi aata! Bas photo kheenchta rehta hai.",
+              "answer": "Wake Up Sid",
+              "answerNote": "2009",
+              "style": "mummy",
+              "blockbuster": true
+            },
+            {
+              "points": 40,
+              "promptType": "voice",
+              "prompt": "Ek mummy London se aayi hai, bete ki chitthi galti se usko mil gayi. Pehle toh khoob royi. Phir bete ke dost ko hi kangan de diye! Aur beta, asli baat toh usko kisi ne batayi hi nahi.",
+              "answer": "Dostana",
+              "answerNote": "2008",
+              "style": "mummy"
+            },
+            {
+              "points": 50,
+              "promptType": "voice",
+              "prompt": "Ladka Ramleela mein Sita banta hai, itna sundar! Ab usi hunar se naukri bhi mil gayi. Papa ka karza utaar raha hai, par ghar pe batata nahi ki kaam kya hai. Aur shehar mein sabko ek aisi ladki se pyaar hai jo hai hi nahi.",
+              "answer": "Dream Girl",
+              "answerNote": "2019",
+              "style": "mummy"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "title": "Aage Kya?",
+          "instruction": "Say the next word",
+          "blurb": "The song stops. Say the next word.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "lyric",
+              "prompt": "Tu safar mera, hai tu hi meri",
+              "audio": "assets/audio/aage-10.mp3",
+              "answer": "Manzil",
+              "answerNote": "Ae Dil Hai Mushkil, 2016"
+            },
+            {
+              "points": 20,
+              "promptType": "lyric",
+              "prompt": "Pehla nasha, pehla",
+              "audio": "assets/audio/aage-20.mp3",
+              "answer": "Khumaar",
+              "answerNote": "Pehla Nasha, from Jo Jeeta Wohi Sikandar, 1992"
+            },
+            {
+              "points": 30,
+              "promptType": "lyric",
+              "prompt": "Magar yeh toh koi na jaane, ki meri manzil hai",
+              "audio": "assets/audio/aage-30.mp3",
+              "answer": "Kahaan",
+              "answerNote": "Papa Kehte Hain, from Qayamat Se Qayamat Tak, 1988"
+            },
+            {
+              "points": 40,
+              "promptType": "lyric",
+              "prompt": "Pal bhar thehar jaao, dil yeh",
+              "audio": "assets/audio/aage-40.mp3",
+              "answer": "Sambhal",
+              "answerNote": "Agar Tum Saath Ho, from Tamasha, 2015"
+            },
+            {
+              "points": 50,
+              "promptType": "lyric",
+              "prompt": "Jaise shaayar ka",
+              "audio": "assets/audio/aage-50.mp3",
+              "answer": "Khwaab",
+              "answerNote": "Ek Ladki Ko Dekha, from 1942: A Love Story, 1994"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "title": "Sach Ya Gappa",
+          "instruction": "True or made up?",
+          "blurb": "True or made up? Every team votes, so nobody buzzes.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "vote",
+              "prompt": "Lagaan was nominated for an Oscar.",
+              "truth": true,
+              "answer": "Sach!",
+              "answerNote": "Best Foreign Language Film"
+            },
+            {
+              "points": 20,
+              "promptType": "vote",
+              "prompt": "Sholay won nine Filmfare Awards.",
+              "truth": false,
+              "answer": "Gappa!",
+              "answerNote": "It won only one, for editing"
+            },
+            {
+              "points": 30,
+              "promptType": "vote",
+              "prompt": "The college in Kuch Kuch Hota Hai is really in Mauritius.",
+              "truth": true,
+              "answer": "Sach!",
+              "answerNote": "The outside shots are the University of Mauritius"
+            },
+            {
+              "points": 40,
+              "promptType": "vote",
+              "prompt": "Kirron Kher came up with the title Dilwale Dulhania Le Jayenge.",
+              "truth": true,
+              "answer": "Sach!",
+              "answerNote": "The film even credits her for it"
+            },
+            {
+              "points": 50,
+              "promptType": "vote",
+              "prompt": "Chaiyya Chaiyya was shot in a studio, with the scenery added later.",
+              "truth": false,
+              "answer": "Gappa!",
+              "answerNote": "They danced on a real train near Ooty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Board Two",
+      "hiddenImage": "assets/hidden/board2.jpg",
+      "hiddenImageAnswer": "Farah Khan",
+      "columns": [
+        {
+          "id": "c1",
+          "title": "Family Group",
+          "instruction": "Name the film",
+          "blurb": "A film as a WhatsApp group, one message at a time. Name the film.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "chat",
+              "group": "Family ❤️",
+              "prompt": [
+                {
+                  "note": "Papa removed Rahul from the group"
+                },
+                {
+                  "note": "Mummy is typing…"
+                },
+                {
+                  "note": "Mummy is typing…"
+                },
+                {
+                  "from": "Papa",
+                  "text": "Keh diya na. Bas, keh diya."
+                }
+              ],
+              "answer": "Kabhi Khushi Kabhie Gham",
+              "answerNote": "2001"
+            },
+            {
+              "points": 20,
+              "promptType": "chat",
+              "group": "Ghar Ki Baat",
+              "prompt": [
+                {
+                  "from": "Papa",
+                  "text": "Beta, we have some news"
+                },
+                {
+                  "from": "Mummy",
+                  "text": "You’re going to be a big brother"
+                },
+                {
+                  "from": "Nakul",
+                  "text": "I’m 25"
+                },
+                {
+                  "from": "Dadi",
+                  "text": "At THIS age?!"
+                },
+                {
+                  "note": "Nakul left the group"
+                }
+              ],
+              "answer": "Badhaai Ho",
+              "answerNote": "2018"
+            },
+            {
+              "points": 30,
+              "promptType": "chat",
+              "group": "Dadaji Updates",
+              "prompt": [
+                {
+                  "from": "Grandson",
+                  "text": "Landed from London. How is Dadaji?"
+                },
+                {
+                  "from": "Papa",
+                  "text": "Same. Talking about his old house again"
+                },
+                {
+                  "from": "Dadaji",
+                  "text": "I promised her"
+                },
+                {
+                  "from": "Grandson",
+                  "text": "Promised WHO?"
+                },
+                {
+                  "from": "Chote Dadaji",
+                  "text": "Leave it, beta. It was 78 years ago"
+                },
+                {
+                  "from": "Grandson",
+                  "text": "I have a British passport. I’m crossing the border."
+                }
+              ],
+              "answer": "Main Vaapas Aaunga",
+              "answerNote": "2026"
+            },
+            {
+              "points": 40,
+              "promptType": "chat",
+              "group": "Ghar Wale",
+              "prompt": [
+                {
+                  "note": "Pawan added a little girl"
+                },
+                {
+                  "from": "Pawan",
+                  "text": "Does anyone know where she lives?"
+                },
+                {
+                  "from": "Rasika",
+                  "text": "She supported the other team in the cricket match"
+                },
+                {
+                  "from": "Rasika’s Papa",
+                  "text": "PAKISTAN?!"
+                },
+                {
+                  "from": "Pawan",
+                  "text": "I’ll drop her home. No visa, no problem."
+                }
+              ],
+              "answer": "Bajrangi Bhaijaan",
+              "answerNote": "2015"
+            },
+            {
+              "points": 50,
+              "promptType": "chat",
+              "group": "Family Trip 🚢",
+              "prompt": [
+                {
+                  "from": "Papa",
+                  "text": "Everyone smile. Nobody mentions the company’s money problems."
+                },
+                {
+                  "from": "Papa",
+                  "text": "Beta, sit next to Mr Sood’s daughter at dinner"
+                },
+                {
+                  "from": "Beta",
+                  "text": "I’d rather fly planes"
+                },
+                {
+                  "from": "Beti",
+                  "text": "Can we talk about my marriage?"
+                },
+                {
+                  "from": "Papa",
+                  "text": "No"
+                },
+                {
+                  "note": "The dog is typing…"
+                }
+              ],
+              "answer": "Dil Dhadakne Do",
+              "answerNote": "2015"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "title": "Chashma Kahan Hai?",
+          "instruction": "Name the film",
+          "blurb": "A film still starts as a blur and slowly clears. Buzz early for more points. Name the film.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "blur",
+              "prompt": "assets/b2/c2-10.jpg",
+              "answer": "Dil Chahta Hai",
+              "answerNote": "2001"
+            },
+            {
+              "points": 20,
+              "promptType": "blur",
+              "prompt": "assets/b2/c2-20.jpg",
+              "answer": "Dil To Pagal Hai",
+              "answerNote": "1997"
+            },
+            {
+              "points": 30,
+              "promptType": "blur",
+              "prompt": "assets/b2/c2-30.jpg",
+              "answer": "Rockstar",
+              "answerNote": "2011"
+            },
+            {
+              "points": 40,
+              "promptType": "blur",
+              "prompt": "assets/b2/c2-40.jpg",
+              "answer": "Jaane Tu... Ya Jaane Na",
+              "answerNote": "2008"
+            },
+            {
+              "points": 50,
+              "promptType": "blur",
+              "prompt": "assets/b2/c2-50.jpg",
+              "answer": "Taal",
+              "answerNote": "1999"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "title": "BGM Bajao",
+          "instruction": "Name the film",
+          "blurb": "A few seconds of background music, with no singing. Name the film.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "audio",
+              "prompt": "assets/audio/bgm-10.mp3",
+              "answer": "Kal Ho Naa Ho",
+              "answerNote": "2003, the heartbeat tune"
+            },
+            {
+              "points": 20,
+              "promptType": "audio",
+              "prompt": "assets/audio/bgm-20.mp3",
+              "answer": "Mohabbatein",
+              "answerNote": "2000, Raj Aryan's violin"
+            },
+            {
+              "points": 30,
+              "promptType": "audio",
+              "prompt": "assets/audio/bgm-30.mp3",
+              "answer": "Don",
+              "answerNote": "2006, the Don theme",
+              "blockbuster": true
+            },
+            {
+              "points": 40,
+              "promptType": "audio",
+              "prompt": "assets/audio/bgm-40.mp3",
+              "answer": "Sholay",
+              "answerNote": "1975, Jai's harmonica"
+            },
+            {
+              "points": 50,
+              "promptType": "audio",
+              "prompt": "assets/audio/bgm-50.mp3",
+              "answer": "Pathaan",
+              "answerNote": "2023, Pathaan's theme"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "title": "Ulta Pulta",
+          "instruction": "Name the song",
+          "blurb": "A song played backwards. Name the song.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "audio",
+              "prompt": "assets/audio/ulta-10.mp3",
+              "answer": "Dhoom Machale",
+              "answerNote": "Dhoom, 2004"
+            },
+            {
+              "points": 20,
+              "promptType": "audio",
+              "prompt": "assets/audio/ulta-20.mp3",
+              "answer": "Kala Chashma",
+              "answerNote": "Baar Baar Dekho, 2016"
+            },
+            {
+              "points": 30,
+              "promptType": "audio",
+              "prompt": "assets/audio/ulta-30.mp3",
+              "answer": "Oonchi Hai Building",
+              "answerNote": "Judwaa, 1997"
+            },
+            {
+              "points": 40,
+              "promptType": "audio",
+              "prompt": "assets/audio/ulta-40.mp3",
+              "answer": "Dus Bahane",
+              "answerNote": "Dus, 2005"
+            },
+            {
+              "points": 50,
+              "promptType": "audio",
+              "prompt": "assets/audio/ulta-50.mp3",
+              "answer": "Gulabi Aankhen",
+              "answerNote": "The Train, 1970"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "title": "Kitne Aadmi The?",
+          "instruction": "Closest number wins",
+          "blurb": "The answer is a number. Every team guesses, and the closest wins.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "number",
+              "prompt": "How many players are in Kabir Khan’s team in Chak De! India?",
+              "value": 16,
+              "answer": "16"
+            },
+            {
+              "points": 20,
+              "promptType": "number",
+              "prompt": "How old was Shah Rukh Khan when Dilwale Dulhania Le Jayenge came out?",
+              "value": 29,
+              "answer": "29",
+              "answerNote": "He turned 30 two weeks later"
+            },
+            {
+              "points": 30,
+              "promptType": "number",
+              "prompt": "How many songs are on the Hum Aapke Hain Koun..! soundtrack?",
+              "value": 14,
+              "answer": "14"
+            },
+            {
+              "points": 40,
+              "promptType": "number",
+              "prompt": "How many minutes long is Kabhi Khushi Kabhie Gham?",
+              "value": 210,
+              "answer": "210 minutes"
+            },
+            {
+              "points": 50,
+              "promptType": "number",
+              "prompt": "How many kilos did Deepika’s Ghoomar lehenga reportedly weigh?",
+              "value": 30,
+              "answer": "30 kilos",
+              "answerNote": "Padmaavat, 2018"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Board Three",
+      "hiddenImage": "assets/hidden/board3.jpg",
+      "hiddenImageAnswer": "A. R. Rahman",
+      "columns": [
+        {
+          "id": "c1",
+          "title": "Rishta Aaya Hai",
+          "instruction": "Name the character",
+          "blurb": "A marriage biodata. Name the character.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "biodata",
+              "prompt": [
+                [
+                  "Education",
+                  "Engineer, class topper"
+                ],
+                [
+                  "Achievements",
+                  "400 patents"
+                ],
+                [
+                  "Work",
+                  "Runs a school in Ladakh"
+                ],
+                [
+                  "Please note",
+                  "College friends don’t know his real name"
+                ]
+              ],
+              "answer": "Rancho",
+              "answerNote": "3 Idiots, 2009"
+            },
+            {
+              "points": 20,
+              "promptType": "biodata",
+              "prompt": [
+                [
+                  "Education",
+                  "Failed class 12 once"
+                ],
+                [
+                  "Past jobs",
+                  "Library, flour mill"
+                ],
+                [
+                  "From",
+                  "Chambal"
+                ],
+                [
+                  "Nature",
+                  "Very honest"
+                ],
+                [
+                  "Special quality",
+                  "Willing to restart"
+                ]
+              ],
+              "answer": "Manoj Kumar Sharma",
+              "answerNote": "12th Fail, 2023"
+            },
+            {
+              "points": 30,
+              "promptType": "biodata",
+              "prompt": [
+                [
+                  "Past job",
+                  "India captain"
+                ],
+                [
+                  "Neighbours",
+                  "Haven’t forgiven him in seven years"
+                ],
+                [
+                  "Present job",
+                  "Responsible for 16 girls"
+                ],
+                [
+                  "Nature",
+                  "Strict about teamwork"
+                ]
+              ],
+              "answer": "Kabir Khan",
+              "answerNote": "Chak De! India, 2007"
+            },
+            {
+              "points": 40,
+              "promptType": "biodata",
+              "prompt": [
+                [
+                  "Education",
+                  "College in Delhi"
+                ],
+                [
+                  "Strengths",
+                  "Excellent memory"
+                ],
+                [
+                  "Looking for",
+                  "An army family, across the border is fine"
+                ],
+                [
+                  "Hobbies",
+                  "Morse code"
+                ]
+              ],
+              "answer": "Sehmat",
+              "answerNote": "Raazi, 2018"
+            },
+            {
+              "points": 50,
+              "promptType": "biodata",
+              "prompt": [
+                [
+                  "Work",
+                  "Self-employed"
+                ],
+                [
+                  "Property",
+                  "Private island, with an acid pool"
+                ],
+                [
+                  "Staff",
+                  "Many. They salute and shout his name"
+                ],
+                [
+                  "Looks",
+                  "Blond hair, gold-trimmed uniform"
+                ],
+                [
+                  "Ambition",
+                  "To rule India"
+                ],
+                [
+                  "Looking for",
+                  "A formula that makes people invisible"
+                ],
+                [
+                  "Nature",
+                  "Easily pleased"
+                ]
+              ],
+              "answer": "Mogambo",
+              "answerNote": "Mr. India, 1987"
+            }
+          ]
+        },
+        {
+          "id": "c2",
+          "title": "Saamaan Kiska?",
+          "instruction": "Name the character",
+          "blurb": "Three things from one character's bag. Name the character.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/bat.svg",
+                  "label": "A hand-carved bat"
+                },
+                {
+                  "src": "assets/art/ball.svg",
+                  "label": "A cricket ball"
+                },
+                {
+                  "src": "assets/art/tax-notice.svg",
+                  "label": "An unpaid tax notice"
+                }
+              ],
+              "answer": "Bhuvan",
+              "answerNote": "Lagaan, 2001"
+            },
+            {
+              "points": 20,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/mandolin.svg",
+                  "label": "A mandolin"
+                },
+                {
+                  "src": "assets/art/hat.svg",
+                  "label": "A hat"
+                },
+                {
+                  "src": "assets/art/cowbell.svg",
+                  "label": "A cowbell"
+                }
+              ],
+              "answer": "Raj",
+              "answerNote": "Dilwale Dulhania Le Jayenge, 1995"
+            },
+            {
+              "points": 30,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/bus-ticket.svg",
+                  "label": "A bus ticket"
+                },
+                {
+                  "src": "assets/art/cinema-ticket.svg",
+                  "label": "A cinema ticket"
+                },
+                {
+                  "src": "assets/art/restaurant-bill.svg",
+                  "label": "A restaurant bill"
+                }
+              ],
+              "answer": "Vijay Salgaonkar",
+              "answerNote": "Drishyam, 2015"
+            },
+            {
+              "points": 40,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/instant-camera.svg",
+                  "label": "An instant camera"
+                },
+                {
+                  "src": "assets/art/labelled-photos.svg",
+                  "label": "Labelled photos"
+                },
+                {
+                  "src": "assets/art/tattoo-needle.svg",
+                  "label": "A tattoo needle"
+                }
+              ],
+              "answer": "Sanjay Singhania",
+              "answerNote": "Ghajini, 2008",
+              "blockbuster": true
+            },
+            {
+              "points": 50,
+              "promptType": "art",
+              "prompt": [
+                {
+                  "src": "assets/art/bandages.svg",
+                  "label": "A roll of bandages"
+                },
+                {
+                  "src": "assets/art/metro-ticket.svg",
+                  "label": "A metro ticket"
+                },
+                {
+                  "src": "assets/art/jailer-cap.svg",
+                  "label": "A jailer’s cap"
+                }
+              ],
+              "answer": "Azad",
+              "answerNote": "Jawan, 2023"
+            }
+          ]
+        },
+        {
+          "id": "c3",
+          "title": "Khichdi",
+          "instruction": "Name both songs",
+          "blurb": "Two songs playing at the same time. Name both.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "audio",
+              "prompt": "assets/audio/khichdi-10.mp3",
+              "answer": "Chaiyya Chaiyya + Sheila Ki Jawani",
+              "answerNote": "Dil Se.., 1998 and Tees Maar Khan, 2010"
+            },
+            {
+              "points": 20,
+              "promptType": "audio",
+              "prompt": "assets/audio/khichdi-20.mp3",
+              "answer": "Abhi Toh Party Shuru Hui Hai + Aankh Marey",
+              "answerNote": "Khoobsurat, 2014 and Simmba, 2018"
+            },
+            {
+              "points": 30,
+              "promptType": "audio",
+              "prompt": "assets/audio/khichdi-30.mp3",
+              "answer": "Tum Hi Ho + Tera Hone Laga Hoon",
+              "answerNote": "Aashiqui 2, 2013 and Ajab Prem Ki Ghazab Kahani, 2009"
+            },
+            {
+              "points": 40,
+              "promptType": "audio",
+              "prompt": "assets/audio/khichdi-40.mp3",
+              "answer": "Chunari Chunari + Sona Kitna Sona Hai",
+              "answerNote": "Biwi No.1, 1999 and Hero No. 1, 1997"
+            },
+            {
+              "points": 50,
+              "promptType": "audio",
+              "prompt": "assets/audio/khichdi-50.mp3",
+              "answer": "Kesariya + Pehli Nazar Mein",
+              "answerNote": "Brahmastra, 2022 and Race, 2008"
+            }
+          ]
+        },
+        {
+          "id": "c4",
+          "title": "Naam Mat Lena",
+          "instruction": "Name the film",
+          "blurb": "A newsreader tells the plot, with every name beeped out. Name the film.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "voice",
+              "prompt": "Eight-year-old BEEP has read her late mother’s letters. She is now going to summer camp to get her father, BEEP, back with his best friend, BEEP.",
+              "answer": "Kuch Kuch Hota Hai",
+              "answerNote": "1998",
+              "style": "news"
+            },
+            {
+              "points": 20,
+              "promptType": "voice",
+              "prompt": "BEEP has fallen from a rooftop. Her boyfriend, BEEP, is not a suspect. In other news, he is now engaged to her sister, BEEP.",
+              "answer": "Baazigar",
+              "answerNote": "1993",
+              "style": "news"
+            },
+            {
+              "points": 30,
+              "promptType": "voice",
+              "prompt": "Army officer BEEP, well past college age, has joined a college to protect the general’s daughter, BEEP. He is failing to focus in Miss BEEP’s chemistry class.",
+              "answer": "Main Hoon Na",
+              "answerNote": "2004",
+              "style": "news"
+            },
+            {
+              "points": 40,
+              "promptType": "voice",
+              "prompt": "Brothers BEEP and BEEP have been murdered by BEEP. Their mother has complained to the goddess, and says her sons will be back.",
+              "answer": "Karan Arjun",
+              "answerNote": "1995",
+              "style": "news"
+            },
+            {
+              "points": 50,
+              "promptType": "voice",
+              "prompt": "Retired Delhi man BEEP saved all his life for a plot of land. Builder BEEP grabbed it, and wants fifteen lakhs to give it back. Now a rich seth from Dubai has sold the builder a much bigger plot. The land is not his. He is not a seth. He is a theatre actor. Mr BEEP’s sons are looking very pleased.",
+              "answer": "Khosla Ka Ghosla",
+              "answerNote": "2006",
+              "style": "news"
+            }
+          ]
+        },
+        {
+          "id": "c5",
+          "title": "Paisa Kahan Gaya?",
+          "instruction": "Name the film",
+          "blurb": "A character's UPI history, one payment at a time. Name the film.",
+          "cells": [
+            {
+              "points": 10,
+              "promptType": "upi",
+              "prompt": [
+                {
+                  "what": "Mehndi",
+                  "how": "Paid"
+                },
+                {
+                  "what": "Wedding hall",
+                  "how": "Refund requested"
+                },
+                {
+                  "what": "One ticket to Paris",
+                  "how": "Paid"
+                },
+                {
+                  "what": "Hostel in Amsterdam",
+                  "how": "Paid",
+                  "note": "Bed in a shared room"
+                }
+              ],
+              "answer": "Queen",
+              "answerNote": "2014"
+            },
+            {
+              "points": 20,
+              "promptType": "upi",
+              "prompt": [
+                {
+                  "what": "Laddoo order",
+                  "how": "Received",
+                  "in": true
+                },
+                {
+                  "what": "Laddoo order",
+                  "how": "Received",
+                  "in": true
+                },
+                {
+                  "what": "Flight to New York",
+                  "how": "Paid"
+                },
+                {
+                  "what": "One coffee",
+                  "how": "Payment stressful"
+                },
+                {
+                  "what": "Four-week English course",
+                  "how": "Paid"
+                }
+              ],
+              "answer": "English Vinglish",
+              "answerNote": "2012"
+            },
+            {
+              "points": 30,
+              "promptType": "upi",
+              "prompt": [
+                {
+                  "what": "Sale of bungalow",
+                  "how": "Received",
+                  "in": true
+                },
+                {
+                  "what": "Investment",
+                  "how": "Paid",
+                  "sum": "₹1 crore",
+                  "note": "21 din mein double"
+                },
+                {
+                  "what": "Account balance",
+                  "how": "Available",
+                  "sum": "₹0"
+                },
+                {
+                  "what": "Tiwari",
+                  "how": "Money requested",
+                  "sum": "₹40 lakh"
+                }
+              ],
+              "answer": "Phir Hera Pheri",
+              "answerNote": "2006"
+            },
+            {
+              "points": 40,
+              "promptType": "upi",
+              "prompt": [
+                {
+                  "what": "Dr Chaddha’s clinic",
+                  "how": "Received",
+                  "in": true
+                },
+                {
+                  "what": "Dr Chaddha’s clinic",
+                  "how": "Received",
+                  "in": true
+                },
+                {
+                  "what": "New TV for Mummy and Dadi",
+                  "how": "Paid"
+                },
+                {
+                  "what": "Dr Chaddha’s clinic",
+                  "how": "Received",
+                  "note": "Excellent sample",
+                  "in": true
+                }
+              ],
+              "answer": "Vicky Donor",
+              "answerNote": "2012"
+            },
+            {
+              "points": 50,
+              "promptType": "upi",
+              "prompt": [
+                {
+                  "what": "Sale of jewellery",
+                  "how": "Received",
+                  "in": true
+                },
+                {
+                  "what": "Bus ticket",
+                  "how": "Paid"
+                },
+                {
+                  "what": "Inspector sahab",
+                  "how": "Paid",
+                  "note": "chai-paani"
+                },
+                {
+                  "what": "Missing person poster",
+                  "how": "Paid",
+                  "note": "face not visible"
+                }
+              ],
+              "answer": "Laapataa Ladies",
+              "answerNote": "2024"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+// ===== QUIZ DATA END =====
+</script>
+<script>
+window.BOARD_CONFIG = {
+  appId: "bollyquiz-paisa-vasool",
+  storageKey: "bollyquiz-paisa-vasool-session-v1",
+  downloadPrefix: "paisa-vasool-session",
+  answerLabel: "Answer",
+  host: { href: "answers/", label: "bollyquiz.com/quiz-3/answers", qr: "host-qr.svg",
+    text: "Scan this to open the answer sheet, and keep it to yourself. When a team buzzes, check their guess on your phone before you tap Right or Wrong." },
+  tipRef: "bollyquiz-paisa-vasool",
+  tipPopup: { delayMs: 9000 },   // leaves time to read the standings first
+  teams: true,
+  buzzer: true,
+  nextQuiz: { href: "/quiz-1/", label: "First Day First Show" },
+  resetNote: "sets every score to zero (team names stay)",
+  rules: {
+    turn: [
+      "<b>Pick a square.</b> The number is what it's worth: 10 is the easiest, 50 the hardest. The first team on the list starts, then whoever got the last one right picks.",
+      "<b>Buzz to answer.</b> The fastest buzzer gets the first guess, and the host taps that team. The answers are on the host's phone.",
+      "<b>Wrong?</b> It passes to the next fastest. Each team gets one guess per question.",
+      "<b>Right?</b> You also get one shot at naming the person in the hidden photo behind the tiles.",
+      "<b>Everyone plays</b> Sach Ya Gappa (vote true or false) and Kitne Aadmi The? (guess the number). Nobody buzzes, so agree your team's answer and tell the host.",
+      "<b>Watch for the Blockbuster.</b> One square on each board is secretly worth double.",
+      "<b>The tile lifts.</b> The host shows the answer, and a bit more of the photo shows through."
+    ],
+    scoring: `<table class="ru-list">
+        <tr><th scope="row">Right answer</th><td>The square's points</td></tr>
+        <tr><th scope="row">Wrong answer</th><td class="ru-minus">Lose half the square's points</td></tr>
+        <tr><th scope="row">Blockbuster square</th><td>Double if you're right</td></tr>
+        <tr><th scope="row">Chashma Kahan Hai?</th><td>From 1½ times the points, falling to half as the picture clears</td></tr>
+        <tr><th scope="row">Sach Ya Gappa</th><td>Every team that votes right wins the points</td></tr>
+        <tr><th scope="row">Kitne Aadmi The?</th><td>The closest team wins the points</td></tr>
+        <tr><th scope="row">Nobody gets it</th><td>No one scores</td></tr>
+        <tr><th scope="row">Photo guessed right</th><td>+100</td></tr>
+        <tr><th scope="row">Photo guessed wrong</th><td class="ru-minus">−50, and no more photo guesses on that board</td></tr>
+      </table>
+      <p>A wrong vote or number costs nothing.</p>
+      <p>For example, a 30 is +30 if you're right and −15 if you're wrong.</p>
+      <p>Near misses are the host's call, so agree how strict to be before you start.</p>`
+  },
+  help: {
+    sections: [
+      { title: "Question", keys: [
+        ["<kbd>Space</kbd> / <kbd>Enter</kbd> / <kbd>→</kbd>", "Next clue or message, then answer"],
+        ["<kbd>1</kbd> to <kbd>4</kbd>", "The team that buzzed"],
+        ["<kbd>Enter</kbd>", "Right answer, once a team is picked"],
+        ["<kbd>X</kbd>", "Wrong answer"],
+        ["<kbd>0</kbd>", "Nobody got it: show the answer"],
+        ["<kbd>←</kbd>", "Step back: the last tap, or one clue"],
+        ["<kbd>R</kbd>", "Replay the audio clip from the start"],
+        ["<kbd>Backspace</kbd> / <kbd>Esc</kbd>", "Back to board, <b>not</b> marked"]
+      ] },
+      { title: "Answer", keys: [
+        ["<kbd>Space</kbd> / <kbd>Enter</kbd>", "Back to board and lift the tile"],
+        ["<kbd>←</kbd>", "Hide the answer again"],
+        ["<kbd>U</kbd>", "Undo the points"],
+        ["<kbd>Backspace</kbd> / <kbd>Esc</kbd>", "Back to board, <b>not</b> marked"]
+      ] }
+    ],
+    notes: [
+      "Mouse works too: click a square to open it, use the buttons to move on, ✕ to back out. Scores and progress autosave in this browser after every change, so closing or refreshing the page picks up where you left off.",
+      "Hosting? Open the <a href=\"answers/\" target=\"_blank\" rel=\"noopener\" data-umami-event=\"answer-sheet-click\" data-umami-event-location=\"help\">answer sheet</a> on your phone at <b>bollyquiz.com/quiz-3/answers</b> so you can judge before the room sees the answer. The QR code for it is under <b>Host's phone</b> on the board."
+    ]
+  }
+};
+</script>
+<script src="/assets/board-intro.js"></script>
+
+<script src="/assets/board/rules.js"></script>
+<script src="/assets/board/teams.js"></script>
+<script src="/assets/board/buzzer.js"></script>
+<script src="/assets/board/host-phone.js"></script>
+<script src="/assets/board/party.js"></script>
+<script src="/assets/board/board-ui.js"></script>
+<script src="/assets/board/tip-popup.js"></script>
+<script src="/assets/board/board.js"></script>
+</body>
+</html>

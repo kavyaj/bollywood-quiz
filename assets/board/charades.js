@@ -30,6 +30,11 @@
      unreveal()       ← on the answer screen, after the points are taken back
      close()          the square is closing, so stop timers
      key(e)           any other key on the question screen. Return true if you handled it
+     chain: true      prompt is a list, shown one entry at a time. Give each entry's element data-i="0", "1"...; nextLabel renames "Next clue"
+     worth(cell)      what a right answer wins right now (default: the square's points)
+     calling(up)      buzz-in quizzes: a team is answering (true), or the question is open again (false)
+     everyone: true   the whole room plays, so nobody buzzes. paint(el) fills the row of buttons, and turn() gives the points
+     shown(opts)      after every repaint of the open square
      openEvent        analytics event name for opening a square of this type (default "square-open") */
 (function () {
   "use strict";
