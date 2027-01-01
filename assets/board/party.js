@@ -4,8 +4,8 @@
    SHOWN ONE STEP AT A TIME (chain)
      chat      a family group. "group": "Mehra Family", "prompt": [{ "from": "Papa", "text": "..." }, { "note": "Papa removed Rahul" }]
      upi       a payment history. "prompt": [{ "what": "Mehndi", "how": "Paid", "sum": "₹5,000", "note": "...", "in": true }]
-     route     a journey on a map. "map": a 1000 x 560 picture, "prompt": [{ "place": "Delhi", "x": 640, "y": 310, "side": "up" }]
-               x and y are on that picture, and side is where the name goes: up, down, left or right
+     route     a journey on a map. "map": a 1000 x 560 picture, "prompt": [{ "place": "Delhi", "x": 640, "y": 310, "side": "up", "clue": "a trek" }]
+               x and y are on that picture, and side is where the name goes: up, down, left or right. clue is listed beside the map
    SHOWN AT ONCE
      biodata   a marriage biodata. "prompt": [["Education", "Class topper"], ...]
      art       one or more drawings. "prompt": [{ "src": "assets/art/bat.svg", "label": "A hand-carved bat" }]
@@ -219,7 +219,7 @@
               again ? "" : `<text class="place" x="${s.x + dx}" y="${s.y + dy}" text-anchor="${anchor}">${c.esc(s.place)}</text>`}</g>`;
           }).join("")}
         </svg>
-        <ol class="pt-stops">${p.map((s, i) => `<li data-i="${i}">${c.esc(s.place)}</li>`).join("")}</ol></div>`,
+        <ol class="pt-stops">${p.map((s, i) => `<li data-i="${i}"><b>${c.esc(s.place)}</b>${s.clue ? `<span>${c.esc(s.clue)}</span>` : ""}</li>`).join("")}</ol></div>`,
     shown(opts) {
       const at = c.state.clueStep;                   // "hidden" means nothing inside an SVG, so these use a class
       c.qv.querySelectorAll(".pt-route svg [data-i]").forEach(el => {

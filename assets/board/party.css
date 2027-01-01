@@ -79,8 +79,8 @@
 @media (max-width: 700px) { .pt-room > .bz-row { flex-basis: auto; } }
 
 /* A journey on a map */
-.pt-route { display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; min-height: 0; }
-.pt-route svg { flex: 1 1 0; min-height: 0; max-width: 100%; border-radius: 14px; }
+.pt-route { display: flex; align-items: center; gap: 2vw; width: 100%; height: 100%; min-height: 0; }
+.pt-route svg { flex: none; height: 100%; max-width: 62%; border-radius: 14px; }
 .pt-route path { fill: none; stroke: var(--pink-dark); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; }
 .pt-route circle { fill: var(--gold); stroke: var(--maroon); stroke-width: 5; }
 .pt-route text { font: 700 34px var(--sans); fill: var(--maroon); }
@@ -91,7 +91,11 @@
 .pt-route g.fresh { animation: pt-land .3s ease 1s both; }
 @keyframes pt-draw { from { stroke-dashoffset: 1; } }
 @keyframes pt-land { from { opacity: 0; } }
-.pt-stops { display: none; }
+.pt-stops { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; counter-reset: stop; font-size: calc(var(--fit) * min(2.5vw, 4.4vh)); line-height: 1.25; }
+.pt-stops li { position: relative; padding: .25em 0 .25em 1.7em; counter-increment: stop; }
+.pt-stops li::before { content: counter(stop) "."; position: absolute; left: 0; width: 1.3em; text-align: right; font-weight: 800; color: var(--pink-dark); }
+.pt-stops b, .pt-stops span { display: block; }
+.pt-stops li.latest { animation: rise .35s ease both; }
 
 @media (max-width: 700px) {
   .q-progress { order: 4; flex-basis: 100%; }
@@ -101,10 +105,10 @@
   .pt-voice { --t: max(15px, calc(var(--fit) * 19px)); }
   .pt-bio { padding: .7em .8em; }
   .pt-bio dl div { grid-template-columns: 6.6em 1fr; }
-  .pt-route { height: auto; }
-  .pt-route svg { flex: none; width: 100%; }
+  .pt-route { flex-direction: column; height: auto; gap: 14px; }
+  .pt-route svg { width: 100%; height: auto; max-width: none; }
   .pt-route text { font-size: 42px; }
-  .pt-stops { display: block; margin: 14px 0 0; padding-left: 1.4em; font-weight: 700; font-size: calc(var(--fit) * 19px); line-height: 1.4; }   /* the names again, big enough to read */
+  .pt-stops { width: 100%; font-size: calc(var(--fit) * 18px); }
   .show-answer .pt-stops { display: none; }
   .pt-art { gap: 10px; }
   .pt-art.n3 { flex-direction: column; }
@@ -122,4 +126,4 @@
   .pt-row .tm-btn { font-size: 16px; }
   .pt-row input { width: 6em; min-height: 42px; font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .q-blockbuster, .pt-msg, .pt-note, .pt-pay, .pt-route .fresh { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .q-blockbuster, .pt-msg, .pt-note, .pt-pay, .pt-route .fresh, .pt-stops li { animation: none; } }
