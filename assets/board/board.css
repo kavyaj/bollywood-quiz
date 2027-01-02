@@ -566,6 +566,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: calc(var(--fit) * 3.4vh);
+  padding-top: 3vh;   /* room for the play button's ring and pulse */
 }
 .play-btn {
   width: calc(var(--fit) * min(24vh, 15vw));
